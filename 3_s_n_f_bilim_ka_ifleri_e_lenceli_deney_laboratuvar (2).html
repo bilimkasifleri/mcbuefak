@@ -1816,7 +1816,7 @@
 
 </div>
                     <!-- Ortada Yuvarlatılmış Çerçeveli Zengin Bilim Kaşifi İllüstrasyonu -->
-                    <div onclick="goToGradeSelect()"
+                    <div onclick="goToTeam()"
                         class="w-full max-w-3xl bg-gradient-to-b from-sky-300 via-amber-200 to-orange-300 p-2 sm:p-3 rounded-[2.25rem] shadow-[0_20px_50px_rgba(0,0,0,0.65)] border-4 border-sky-400/70 cursor-pointer transform hover:scale-[1.01] transition-transform">
                         <div class="rounded-[1.75rem] overflow-hidden bg-slate-100 aspect-[16/9]">
                             ${getCoverHeroIllustration()}
@@ -1834,7 +1834,7 @@
                     </p>
 
                     <!-- Davetkâr Başlatma Butonu -->
-                    <button onclick="goToGradeSelect()"
+                    <button onclick="goToTeam()"
                         class="tactile-btn animate-float mt-6 sm:mt-8 bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xl sm:text-2xl px-9 py-4 rounded-full border-4 border-white shadow-[0_10px_25px_rgba(251,191,36,0.45)] flex items-center gap-3">
                         <span>Keşfe Başla</span>
                         <span class="text-2xl sm:text-3xl">🚀</span>
@@ -1846,6 +1846,58 @@
         // =========================================================================
         // 6. 2. SAYFA: SINIF SEÇİM EKRANI (PDF SAYFA 2'YE BİREBİR UYGUN)
         // =========================================================================
+       function goToTeam() {
+    stopExperimentMelody(false);
+    currentPage = 'team';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+}
+
+function renderTeamPage() {
+    return `
+    <div class="night-sky-bg min-h-screen flex flex-col items-center justify-center px-5 py-10 text-white fade-in">
+
+        <div class="max-w-3xl w-full text-center">
+
+            <div class="text-5xl mb-4">🔬✨</div>
+
+            <h1 class="text-3xl sm:text-4xl font-bold text-amber-200 mb-4">
+                EKİBİMİZİ TANIYALIM
+            </h1>
+
+            <p class="text-lg text-white/90 mb-8 leading-relaxed">
+                Biz, sınıf öğretmenliği öğrencileri olarak çocukların
+                fen bilimlerini eğlenerek ve deneyimleyerek öğrenmesini
+                amaçlayan bir ekip olarak bu projeyi hazırladık.
+            </p>
+
+            <div class="bg-white/15 border border-white/30 rounded-3xl p-6 mb-8">
+
+                <h2 class="text-2xl font-bold text-amber-200 mb-5">
+                    Proje Ekibimiz
+                </h2>
+
+                <div class="space-y-4 text-lg">
+                    <p>👩‍🔬 <strong>1. Ekip Üyesi:</strong> [Betül Yüksel]</p>
+                    <p>👩‍🔬 <strong>2. Ekip Üyesi:</strong> [Ayşenur Demirhan]</p>
+                    
+                </div>
+
+            </div>
+
+            <p class="text-amber-100 text-base mb-8">
+                Merak eden, araştıran ve keşfetmeyi seven
+                minik bilim insanları için hazırladık!
+            </p>
+
+            <button onclick="goToGradeSelect()"
+                class="bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 font-bold text-xl px-8 py-4 rounded-full shadow-lg">
+                Haydi Keşfe Başlayalım! 🚀
+            </button>
+
+        </div>
+    </div>`;
+}
         function renderGradeSelectPage() {
             return `
             <div class="pastel-sky-bg min-h-screen flex flex-col justify-between px-4 py-6 sm:py-8 fade-in relative overflow-hidden">
@@ -2403,6 +2455,8 @@
             const root = document.getElementById('rootView');
             if (currentPage === 'cover') {
                 root.innerHTML = renderCoverPage();
+           } else if (currentPage === 'team') {
+    root.innerHTML = renderTeamPage();
             } else if (currentPage === 'gradeSelect') {
                 root.innerHTML = renderGradeSelectPage();
             } else if (currentPage === 'gradeHome') {
