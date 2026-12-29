@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilim Kaşifleri — 3. ve 4. Sınıf Fen Deneyleri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+        }
+
+        /* 1. Sayfa Yıldızlı Lacivert Gece Arka Planı */
+        .night-sky-bg {
+            background: radial-gradient(circle at 50% 25%, #1E3A8A 0%, #0F172A 65%, #070B19 100%);
+            background-image:
+                radial-gradient(white 1.5px, transparent 1.5px),
+                radial-gradient(#FDE047 1.2px, transparent 1.2px),
+                radial-gradient(#7DD3FC 1px, transparent 1px),
+                radial-gradient(circle at 50% 28%, #1D4ED8 0%, #0F172A 68%, #060918 100%);
+            background-size: 95px 95px, 140px 140px, 65px 65px, 100% 100%;
+            background-position: 10px 20px, 45px 60px, 25px 15px, 0 0;
+        }
+
+        /* 2. Sayfa Pastel Gökyüzü Arka Planı */
+        .pastel-sky-bg {
+            background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 48%, #FEF9C3 100%);
+        }
+
+        /* 3. ve 4. Sayfa Dergi Kağıdı Arka Planı */
+        .magazine-paper-bg {
+            background-color: #FFFDF7;
+            background-image:
+                radial-gradient(#FDE68A 1.4px, transparent 1.4px),
+                radial-gradient(#BAE6FD 1.4px, #FFFDF7 1.4px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        /* Dokunsal 3D Butonlar ve Kartlar */
+        .tactile-btn {
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.2s ease;
+        }
+        .tactile-btn:hover {
+            filter: brightness(1.03);
+        }
+        .tactile-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        .grade-card {
+            box-shadow: 0 12px 0 rgba(15, 23, 42, 0.14), 0 20px 35px rgba(15, 23, 42, 0.12);
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+        }
+        .grade-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .experiment-card {
+            box-shadow: 0 8px 0 rgba(14, 165, 233, 0.14), 0 14px 24px rgba(0, 0, 0, 0.06);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .experiment-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .magazine-panel {
+            box-shadow: 0 8px 0 rgba(15, 23, 42, 0.07), 0 14px 28px rgba(15, 23, 42, 0.07);
+            transition: transform 0.2s ease;
+        }
+        .magazine-panel:hover {
+            transform: translateY(-3px);
+        }
+
+        .title-3d-shadow {
+            text-shadow: 0 4px 0 #D97706, 0 8px 20px rgba(0, 0, 0, 0.65);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.2s ease-in-out infinite;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 2.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ANA UYGULAMA KAPSAYICISI (1. Kapak -> 2. Sınıf Seçimi -> 3. Sınıf Listesi -> 4. Deney Detayı) -->
+    <div id="rootView" class="flex-grow flex flex-col min-h-screen"></div>
+
+    <!-- Etkileşim Bildirim Kutusu -->
+    <div id="toastMessage" class="fixed bottom-5 right-5 z-50 transform translate-y-28 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-teal-600 text-white font-extrabold px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border-2 border-teal-300">
+            <span class="text-2xl">🎉</span>
+            <span id="toastText">DENEME DENEME DENEM</span>
+        </div>
+    </div>
+
+    <!-- Gerçek, Okutulabilir QR Kod Üretici (QRious CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+    <script>
+        // =========================================================================
+        // 1. 3. SINIF (7 DENEY) VE 4. SINIF (4 DENEY) MÜFREDAT VERİTABANI
+        // =========================================================================
+        const experimentsData = [
+            // ==================== 3. SINIF DENEYLERİ (7 ADET) ====================
+            {
+                id: 101,
+                grade: 3,
+                unit: "Canlılar Dünyası",
+                unitCode: "FB.3.2.1",
+                badgeStyle: "bg-emerald-100 text-emerald-900 border-emerald-300",
+                coverGradient: "from-emerald-400 via-teal-400 to-cyan-500",
+                title: "Maya ve Kabarma Yarışı",
+                subtitle: "Canlı vs. Cansız Etki: Mikroskobik Canlılar Balonu Şişirebilir mi?",
+                curiosityQuestion: "İki özdeş şişeden sadece birine kuru maya koyarsak hangi balon kendi kendine kocaman şişer?",
+                mediaCorner: {
+                    docTitle: "Mikroskobik Canlılar Dünyası (3. Sınıf Fen Bilgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=3.+s%C4%B1n%C4%B1f+mikroskobik+canl%C4%B1lar+%C3%A7ocuk+belgeseli",
+                    songTitle: "Mikroplar ve Hijyen Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=mikroplar+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1+e%C4%9Fitici",
+                    melodyTempo: 124
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Ilık Su, Şeker ve Un/Nişastayı Karıştır",
+                        desc: "İki özdeş şeffaf şişeye eşit kaşık ölçüsüyle ılık su, şeker ve un/nişasta koyup iyice karıştır."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "A Kabına Kuru Maya Ekle",
+                        desc: "A kabına bir kaşık kuru maya ekle ve karıştır; B kabını ise mayasız kontrol grubu olarak bırak."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Balonları Şişe Boynuna Geçir",
+                        desc: "İki balonun ağzını yırtmadan dikkatlice şişelerin ağzına geçir ve kapları yan yana ılık bir yere koy."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Kabarmayı ve Balon Çapını Ölç",
+                        desc: "Zamanla A kabındaki mayanın kabarmasını ve balonun şişmesini gözlemle; mezura veya ip ile ölçüm yap."
+                    }
+                ],
+                materials: [
+                    { icon: "🫙", name: "2 adet özdeş şeffaf şişe veya kavanoz" },
+                    { icon: "🎈", name: "2 adet balon" },
+                    { icon: "🥄", name: "1 adet ölçü kaşığı ve ılık su" },
+                    { icon: "🌾", name: "Şeker, un veya nişasta" },
+                    { icon: "🦠", name: "1 paket kuru maya (yalnızca A kabına)" },
+                    { icon: "📏", name: "Mezura veya ölçüm ipi" }
+                ],
+                handSkill: "Kaşıkla eşit ölçek alma, balon ağzını şişe boynuna yırtmadan geçirme ve mezura/ip ile çevre ölçümü yapma.",
+                safetyNote: "Suyun çok kaynar değil ılık olmasına dikkat et; deney bitince ellerini sabunla yıka ve karışımı yemeden dök.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Bir süre sonra hangi balon kendi kendine şişti?",
+                    options: [
+                        { text: "Kuru maya eklenen A kabındaki balon şişti; B kabındaki balon sönük kaldı.", correct: true },
+                        { text: "İki balon da hiç şişmeden aynı boyutta kaldı.", correct: false },
+                        { text: "Yalnızca B kabındaki balon kocaman şişti.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Canlı maya hücreleri beslenerek gaz üretti ve balonu şişirdi!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: A kabındaki balonun şişmesinin nedeni nedir?",
+                    options: [
+                        { text: "Şişenin içindeki hava soğuduğu için balon kendiliğinden şişmiştir.", correct: false },
+                        { text: "Canlı olan mikroskobik maya mantarları şekerle beslenip gaz üreterek balonu şişirmiştir.", correct: true },
+                        { text: "Un taneleri kendi kendine büyüyüp şişe kapağını itmiştir.", correct: false }
+                    ],
+                    feedback: "Tebrikler Bilim Kaşifi! Mikroskobik canlıların beslenip maddeyi değiştirebildiğini kanıtladın!"
+                },
+                scienceDiscovery: "Kuru maya, gözle göremediğimiz mikroskobik canlılardandır. Uygun sıcaklıkta beslenip gaz üreterek hamurun kabarmasını ve balonun şişmesini sağlar; bu da gıdaların saklanması ve hijyeninin önemini gösterir."
+            },
+            {
+                id: 102,
+                grade: 3,
+                unit: "Canlılar Dünyası",
+                unitCode: "FB.3.2.3",
+                badgeStyle: "bg-lime-100 text-lime-900 border-lime-300",
+                coverGradient: "from-lime-400 via-green-500 to-emerald-600",
+                title: "Nem ve Işık Değişkenli Küf/Büyüme Karşılaştırma Kutusu",
+                subtitle: "Hangi Ortamdaki Ekmek veya Tohum Önce Değişecek?",
+                curiosityQuestion: "İki kapalı kaptan birini nemli diğerini kuru tutarsak canlılar hangi kapta daha hızlı gelişir?",
+                mediaCorner: {
+                    docTitle: "Mantarlar ve Küfler Nasıl Büyür? (Mini Bilim Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=3.+s%C4%B1n%C4%B1f+mantarlar+ve+k%C3%BCfler+e%C4%9Fitici+video",
+                    songTitle: "Sağlıklı Beslenme ve Temiz Gıdalar Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=sa%C4%9Fl%C4%B1kl%C4%B1+beslenme+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 112
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "İki Şeffaf Kabı Hazırla ve Etiketle",
+                        desc: "İki kapalı şeffaf kaba ekmek parçası veya nemli pamuk üzerinde tohum yerleştir; üzerlerine etiket yapıştır."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Tek Değişkeni Ayarla (Nem Farkı)",
+                        desc: "Birinci kaba eşit damlalıkla su damlatarak nemli tut; ikinci kabı ise kuru bırakarak tek değişkeni kontrol et."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Kapakları Kapat ve Gün Gün Takip Et",
+                        desc: "Kapakları kapatıp her gün aynı saatte ve aynı açıdan gözlemle; çizim ve notlarla değişimi kaydet."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "İki Kabı Yan Yana Karşılaştır",
+                        desc: "Büyüteçle yüzeydeki değişimleri incele ve hangi koşulda daha hızlı değişim olduğunu karşılaştır."
+                    }
+                ],
+                materials: [
+                    { icon: "📦", name: "2 adet kapaklı şeffaf kap" },
+                    { icon: "🍞", name: "Ekmek dilimi veya tohum/pamuk" },
+                    { icon: "💧", name: "Su ve damlalık/kaşık" },
+                    { icon: "🏷️", name: "Etiket ve kalem" },
+                    { icon: "📓", name: "Gözlem defteri ve büyüteç" }
+                ],
+                handSkill: "Kapları etiketleme, aynı miktarda su damlatma ve her gün aynı açıdan karşılaştırmalı çizim/not alma.",
+                safetyNote: "Küflenmiş kapları açmadan gözlemle, dokunma ve koklama; işlem sonunda ellerini mutlaka yıka.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Günler geçtikçe hangi kaptaki değişim daha belirgin oldu?",
+                    options: [
+                        { text: "Nemli tutulan kaptaki örnekte değişim daha hızlı gözlendi.", correct: true },
+                        { text: "Hiçbir kapta hiçbir değişiklik olmadı.", correct: false },
+                        { text: "Kuru kapta su damlacıkları birikerek hızla küflendi.", correct: false }
+                    ],
+                    feedback: "Doğru gözlem! Nemli ortam, küf ve büyüme süreçlerini hızlandırır."
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Bu deney bize gıda saklama ve çevre sağlığı hakkında ne öğretir?",
+                    options: [
+                        { text: "Açıkta ve nemli kalan yiyecekler bozulabilir; gıdaları uygun koşullarda saklamalıyız.", correct: true },
+                        { text: "Yiyecekleri su içinde bekletmek onları her zaman taze tutar.", correct: false },
+                        { text: "Kapalı kapların etiketlenmesine gerek yoktur.", correct: false }
+                    ],
+                    feedback: "Mükemmel çıkarım! Çevre sağlığı ve gıda saklama bilincini tam anlamıyla kazandın!"
+                },
+                scienceDiscovery: "Canlıların yaşama ve gelişme koşulları (su/nem, sıcaklık, ışık) değiştiğinde yaşam döngüsü ve çevre sağlığı doğrudan etkilenir."
+            },
+            {
+                id: 103,
+                grade: 3,
+                unit: "Canlılar Dünyası",
+                unitCode: "FB.3.2.2",
+                badgeStyle: "bg-teal-100 text-teal-900 border-teal-300",
+                coverGradient: "from-teal-400 via-cyan-500 to-sky-500",
+                title: "Kavanozda \"Yağmur Ormanı\" ve Su Döngüsü Kapsülü",
+                subtitle: "Kendi Kapalı Dünyanı Kur ve İçinde Yağmur Yağdır!",
+                curiosityQuestion: "Kapağı sıkıca kapalı bir kavanozun içindeki bitkiler hiç sulanmadan günlerce nasıl susuz kalmadan yaşar?",
+                mediaCorner: {
+                    docTitle: "Su Döngüsü ve Yağmur Nasıl Oluşur? (Çocuk Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=su+d%C3%B6ng%C3%BCs%C3%BC+%C3%A7ocuk+belgeseli+trt+%C3%A7ocuk",
+                    songTitle: "Yağmur Yağar Seller Akar & Su Döngüsü Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=su+d%C3%B6ng%C3%BCs%C3%BC+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 108
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "En Alta Çakıl ve Taş Katmanı Koy",
+                        desc: "Şeffaf kavanozun veya kapaklı kabın en altına fazla suyun birikmesi için minik çakıl taşlarını yerleştir."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Toprak Katmanını Ekle",
+                        desc: "Çakılların üzerine nemli bahçe toprağını katman halinde ser ve hafifçe düzelt."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Yosun, Dal ve Az Su Ekle",
+                        desc: "Toprağın üzerine canlı yosun ve minik dal parçaları koy; kaşık veya spreyle az miktarda su ekle."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Kapağı Kapat ve Su Döngüsünü İzle",
+                        desc: "Kapağı kapatıp aydınlık bir yere koy; kapağında oluşan damlaların yağmur gibi geri düşmesini büyüteçle izle."
+                    }
+                ],
+                materials: [
+                    { icon: "🫙", name: "Kapaklı şeffaf kavanoz veya plastik kap" },
+                    { icon: "🪨", name: "Küçük çakıl taşları ve bahçe toprağı" },
+                    { icon: "🌿", name: "Canlı yosun ve minik dal parçaları" },
+                    { icon: "💧", name: "Su ve sprey/kaşık" },
+                    { icon: "🔎", name: "Büyüteç" }
+                ],
+                handSkill: "Katmanları sırayla yerleştirme, sprey/kaşıkla nem ayarı yapma ve büyüteçle detay inceleme.",
+                safetyNote: "Cam kavanoz kullanırken dikkatli ol; doğal alandan yosun alırken doğaya zarar vermemeye özen göster.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Kapalı kavanozun kapağında ve duvarlarında ne oluştu?",
+                    options: [
+                        { text: "Su buharlaşıp soğuk yüzeyde minik damlacıklara dönüştü ve yağmur gibi aşağı damladı.", correct: true },
+                        { text: "Kavanozun içindeki su tamamen kaybolup taşlar eridi.", correct: false },
+                        { text: "Kapak açılmadığı için hiç nem oluşmadı.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Buharlaşan su damlacık oluşturarak döngüyü tamamladı!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Kapalı teraryumdaki bu olay doğadaki hangi olaya benzer?",
+                    options: [
+                        { text: "Doğadaki su döngüsüne; su yok olmaz, hal değiştirerek dolaşır.", correct: true },
+                        { text: "Rüzgârın kum tepeleri oluşturmasına benzer.", correct: false },
+                        { text: "Mıknatısların demiri çekmesine benzer.", correct: false }
+                    ],
+                    feedback: "Muhteşem! Kendi kapalı dünyanın iklimini ve su döngüsünü başarıyla kurdun!"
+                },
+                scienceDiscovery: "Kapalı teraryumda su buharlaşır, kapağın serin yüzeyinde yoğunlaşır ve damlalar halinde geri düşer; bu da suyun doğada korunduğunu ve yeniden değerlendirmenin önemini gösterir."
+            },
+            {
+                id: 104,
+                grade: 3,
+                unit: "Canlılar Dünyası",
+                unitCode: "FB.3.2.3",
+                badgeStyle: "bg-sky-100 text-sky-900 border-sky-300",
+                coverGradient: "from-sky-400 via-blue-500 to-indigo-500",
+                title: "Kılcallık (Kapilarite) ile Kendi Kendini Sulayan Bitki",
+                subtitle: "Pamuk İpiyle Su Taşıyan Akıllı Saksı Tasarımı",
+                curiosityQuestion: "Biz hiç üstten su dökmesek bile, alttaki bardaktaki su pamuk ipine tırmanıp yukarıdaki tohumu büyütebilir mi?",
+                mediaCorner: {
+                    docTitle: "Bitkilerin Su Yolculuğu ve Büyümesi (Bilim Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=bitkilerin+b%C3%BCy%C3%BCmesi+ve+ihtiya%C3%A7lar%C4%B1+3.+s%C4%B1n%C4%B1f+video",
+                    songTitle: "Tohumlar Fidana Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=tohumlar+fidana+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 116
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Su Haznesini ve Toprak Kabını Hazırla",
+                        desc: "Alt kısma su koyacağın bir bardak/hazne, üst kısmına ise toprak ve tohum koyacağın şeffaf bir kap yerleştir."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Pamuk İpi Topraktan Suya Uzat",
+                        desc: "Pamuklu ipin bir ucunu toprağın içine göm, diğer ucunu alttaki su haznesinin dibine kadar sarkıt."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Tohumu Ek ve Aydınlık Yere Koy",
+                        desc: "Toprağın içine bitki tohumunu yerleştir, düzeneği aydınlık bir yere koy ve ipin ıslanmasını izle."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Nem Değişimini ve Büyümeyi Kaydet",
+                        desc: "Günler boyunca alttaki su seviyesini, toprağın nemini ve tohumun filizlenmesini takip edip not al."
+                    }
+                ],
+                materials: [
+                    { icon: "🥤", name: "Şeffaf kap veya bardak ve alt su haznesi" },
+                    { icon: "🌱", name: "Toprak ve bitki tohumu" },
+                    { icon: "🧵", name: "Pamuklu ip" },
+                    { icon: "💧", name: "Su" },
+                    { icon: "📓", name: "Gözlem defteri" }
+                ],
+                handSkill: "Pamuk ipi düzgün yerleştirme, su seviyesini kontrol etme ve günler boyu nem/büyüme kaydı tutma.",
+                safetyNote: "Suyu taşırırken dikkatli ol; tohum ve toprakla çalıştıktan sonra ellerini yıkamayı unutma.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Üstten hiç su dökülmediği halde topraktaki nem ve alttaki su nasıl değişti?",
+                    options: [
+                        { text: "Pamuk ipi suyu yukarı taşıdı; alttaki su azalırken toprak nemli kaldı.", correct: true },
+                        { text: "Pamuk ipi suyu hiç taşımadı ve toprak kupkuru kaldı.", correct: false },
+                        { text: "Alttaki bardaktaki su kendi kendine yükselip taştı.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Pamuklu ip ince kanallarından suyu yukarı taşıdı!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Bu düzenek bize hangi çevre bilincini kazandırır?",
+                    options: [
+                        { text: "Suyu ölçülü ve tasarruflu kullanarak bitkilerin ihtiyaçlarını karşılayabileceğimizi gösterir.", correct: true },
+                        { text: "Bitkilerin yaşamak için suya ve ışığa ihtiyacı olmadığını gösterir.", correct: false },
+                        { text: "Toprağın kurumasının bitkiler için her zaman daha iyi olduğunu gösterir.", correct: false }
+                    ],
+                    feedback: "Süper çıkarım! Doğal kaynakları koruyan su tasarruflu sulama yöntemini başardın!"
+                },
+                scienceDiscovery: "İnce lifli pamuk ipinde su, kılcallık (kapilarite) etkisiyle yukarı doğru taşınır; bu da kontrollü sulama ve su tasarrufu için güzel bir modeldir."
+            },
+            {
+                id: 105,
+                grade: 3,
+                unit: "Madde ve Karışımlar",
+                unitCode: "FB.3.4.2",
+                badgeStyle: "bg-amber-100 text-amber-900 border-amber-300",
+                coverGradient: "from-amber-400 via-orange-400 to-red-400",
+                title: "Mıknatıslı ve Elekli Akıllı Ayrıştırma Hattı",
+                subtitle: "Eğim, Mıknatıs ve Elek ile 3 İstasyonlu Mühendislik Makinesi",
+                curiosityQuestion: "Birbirine karışmış ince kum, mercimek ve metal ataşları elle tek tek ayıklamadan tek seferde 3 ayrı kaba ayırabilir misin?",
+                mediaCorner: {
+                    docTitle: "Karışımların Ayrılması ve Mıknatıs (3. Sınıf Fen Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=3.+s%C4%B1n%C4%B1f+kar%C4%B1%C5%9F%C4%B1mlar%C4%B1n+ayr%C4%B1lmas%C4%B1+e%C4%9Fitici+video",
+                    songTitle: "Maddenin Halleri: Katı Sıvı Gaz Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=maddenin+halleri+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 128
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Eğimli Karton Oluk ve Mıknatısı Kur",
+                        desc: "Karton oluğu eğimli yerleştir; ilk istasyona metal ataşları çekecek şekilde mıknatısı sabitle."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Elek İstasyonunu ve 3 Hazneyi Yerleştir",
+                        desc: "Mercimeği tutup ince kumu geçirecek elek/tül açıklığını ayarla ve altına 3 toplama kabı koy."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Karışımı Yukarıdan Dök ve İyileştir",
+                        desc: "Kum, mercimek ve metal ataş karışımını yukarıdan dök; takılan yer varsa eğimi veya eleği düzenle."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Kütleleri Tart ve Karşılaştır",
+                        desc: "Başlangıçtaki karışımın kütlesi ile 3 kapta toplanan maddelerin toplam kütlesini karşılaştır."
+                    }
+                ],
+                materials: [
+                    { icon: "📐", name: "Karton oluk ve destek kutusu" },
+                    { icon: "🧲", name: "Mıknatıs" },
+                    { icon: "🕸️", name: "Farklı açıklıkta elek veya tül" },
+                    { icon: "🥣", name: "İnce kum, mercimek/nohut ve küçük metal ataşlar" },
+                    { icon: "⚖️", name: "3 toplama kabı ve terazi" }
+                ],
+                handSkill: "Karton oluk/elek düzeneğini kurma, mıknatısı sabitleme, takılma noktalarını iyileştirme ve ölçüm yapma.",
+                safetyNote: "Küçük metal ataşları ağıza veya burna götürme; mıknatısı elektronik cihazlardan uzak tut.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Karışım eğimli hattan akarken hangi madde hangi istasyonda ayrıldı?",
+                    options: [
+                        { text: "Ataşlar mıknatısa çekildi, mercimek elekte kaldı, ince kum elekten geçip kendi kabına düştü.", correct: true },
+                        { text: "Tüm maddeler mıknatısa yapıştı ve hiçbiri ayrılmadı.", correct: false },
+                        { text: "İnce kum mıknatıs tarafından çekildi.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Her madde kendi özelliğine göre ayrıldı!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Bu karışımı ayırmamızı sağlayan temel farklar nelerdir?",
+                    options: [
+                        { text: "Maddelerin rengi ve kokusu farklı olduğu için ayrılmıştır.", correct: false },
+                        { text: "Manyetik özellik ve tanecik boyutu farkı sayesinde maddeler ayrı haznelere toplanmıştır.", correct: true },
+                        { text: "Kum sıvıya dönüştüğü için mercimekten ayrılmıştır.", correct: false }
+                    ],
+                    feedback: "Süper! Manyetik özellik ve tanecik boyutu farkını kullanarak STEM makineni çalıştırdın!"
+                },
+                scienceDiscovery: "Karışımları oluşturan maddelerin manyetik çekim veya tanecik boyutu gibi özelliklerinden yararlanarak uygun ayırma yöntemleri tasarlayabiliriz."
+            },
+            {
+                id: 106,
+                grade: 3,
+                unit: "Kuvvet ve Hareket",
+                unitCode: "FB.3.5.2",
+                badgeStyle: "bg-purple-100 text-purple-900 border-purple-300",
+                coverGradient: "from-purple-500 via-violet-500 to-indigo-600",
+                title: "Hedef Çizgisinde Tam Durdurma: Pist ve Fren Sistemi",
+                subtitle: "Hangi Fren Malzemesi Bilyeyi Tam Hedef Çizgisinde Durdurur?",
+                curiosityQuestion: "Rampadan hızla yuvarlanan bir bilyeyi hedef çizgisini geçirmeden tam üzerinde durdurmak için pistin sonuna ne koymalısın?",
+                mediaCorner: {
+                    docTitle: "Kuvvet, Hareket ve Sürtünme (Çocuk Bilim Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=3.+s%C4%B1n%C4%B1f+kuvvet+ve+hareket+e%C4%9Fitici+video",
+                    songTitle: "Hızlan Yavaşla! Hareket Türleri Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=kuvvet+ve+hareket+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 132
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Oluklu Karton Pisti ve Hedef Çizgisini Kur",
+                        desc: "Kartonla eğimli başlangıç rampası ve yatay bitiş pisti oluştur; sonuna hedef çizgisi belirle."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Fren Yüzeyini Yerleştir",
+                        desc: "Hedef çizgisinden önce kâğıt havlu, keçe veya sünger gibi farklı fren yüzeylerinden birini yerleştir."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Bilyeyi Bırak ve Sarkaç/Yönü Test Et",
+                        desc: "Bilyeyi pistten bırak; gerekirse yön saptırıcı veya sarkaç hareketini ekleyerek pisti iyileştir."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Hedefe Uzaklığı Cetvelle Ölç",
+                        desc: "Bilyenin durduğu noktanın hedef çizgisine uzaklığını cetvelle ölç ve farklı fren yüzeyleriyle karşılaştır."
+                    }
+                ],
+                materials: [
+                    { icon: "🛤️", name: "Oluklu karton pist ve yön saptırıcı duvar" },
+                    { icon: "⚪", name: "Bilye veya küçük oyuncak araba" },
+                    { icon: "🧽", name: "Fren malzemeleri (kâğıt havlu, keçe, sünger)" },
+                    { icon: "🪢", name: "İp ve sarkaç parçası" },
+                    { icon: "📏", name: "Cetvel ve hedef çizgisi bandı" }
+                ],
+                handSkill: "Karton kıvırma, saptırıcıyı sabitleme ve cetvelle santimetrik ölçüm alma.",
+                safetyNote: "Bilyeleri yere düşürüp kayma veya çarpma riski oluşturmamak için güvenli oyun alanı bırak.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Fren yüzeyi eklendiğinde bilyenin hareketinde ne değişti?",
+                    options: [
+                        { text: "Bilye yavaşladı ve hedef çizgisi civarında durdu.", correct: true },
+                        { text: "Bilye fren yüzeyine çarpınca daha da hızlandı.", correct: false },
+                        { text: "Bilye hiç hareket etmeden rampada asılı kaldı.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Fren yüzeyi bilyenin hareketini yavaşlatıp durdurmaya yardımcı oldu!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Hedef çizgisinde tam durmak için ne yapmalıyız?",
+                    options: [
+                        { text: "Rampayı çok dik yapıp fren malzemesini tamamen kaldırmalıyız.", correct: false },
+                        { text: "Eğim ve fren malzemesini deneme-yanılmayla ayarlayıp mesafeyi cetvelle ölçmeliyiz.", correct: true },
+                        { text: "Bilyeyi pistin en sonundan yukarı fırlatmalıyız.", correct: false }
+                    ],
+                    feedback: "Tebrikler Mühendis Kaşif! Kuvvetin hareket üzerindeki etkisini başarıyla test ettin!"
+                },
+                scienceDiscovery: "Kuvvet cisimleri hareket ettirir, hızlandırır, yavaşlatır, yönünü değiştirir veya durdurur; mühendislikte ölçüm yaparak tasarımı geliştirmek önemlidir."
+            },
+            {
+                id: 107,
+                grade: 3,
+                unit: "Toprak ve Doğa",
+                unitCode: "FB.3.7.1",
+                badgeStyle: "bg-orange-100 text-orange-900 border-orange-300",
+                coverGradient: "from-green-500 via-emerald-600 to-teal-700",
+                title: "Erozyon Önleyici Bitki Örtüsü Karşılaştırma Düzeneği",
+                subtitle: "Hangi Su Daha Berrak Kalacak?",
+                curiosityQuestion: "Şiddetli yağmur yağdığında çıplak topraktan mı yoksa çimlerle kaplı topraktan mı daha temiz ve berrak su akar?",
+                mediaCorner: {
+                    docTitle: "Toprağımızı Koruyalım: Erozyon Nedir? (Doğa Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=erozyon+nedir+%C3%A7ocuk+belgeseli+tema",
+                    songTitle: "Ağaç Dikme ve Doğa Sevgisi Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=a%C4%9Fa%C3%A7+dikme+do%C4%9Fa+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 110
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "İki Eğimli Kabı Hazırla",
+                        desc: "İki kabı veya yatay kesilmiş şişeyi aynı eğimde yerleştir; alt uçlarına toplama kaplarını koy."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Birine Toprak, Diğerine Çimli Toprak Koy",
+                        desc: "Birinci kaba yalnızca bahçe toprağı, ikinci kaba ise üstü bitki/çim örtüsüyle kaplı toprak koy."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Eşit Miktarda Suyu Aynı Hızla Dök",
+                        desc: "İki kabın üst ucundan ölçülü suyu aynı hızla dök ve alt kaplara akan suları izle."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Renk, Bulanıklık ve Miktarı Karşılaştır",
+                        desc: "Alt kaplarda biriken suların rengini, bulanıklığını ve miktarını karşılaştırıp kaydet."
+                    }
+                ],
+                materials: [
+                    { icon: "🥤", name: "2 adet eğimli yerleştirilmiş kap veya şişe" },
+                    { icon: "🌱", name: "Bahçe toprağı ve çim/bitki örtüsü parçası" },
+                    { icon: "🫙", name: "2 adet toplama kabı ve ölçü kabı/su şişesi" },
+                    { icon: "📏", name: "Cetvel ve gözlem not defteri" }
+                ],
+                handSkill: "Eğim ayarlama, suyu düzenli dökme ve alt kaplardaki suyu karşılaştırma.",
+                safetyNote: "Suyu dökerken masayı ıslatmamaya dikkat et ve bitki örtüsünü koruma bilinciyle çalış.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Alt kaplarda biriken sular nasıl göründü?",
+                    options: [
+                        { text: "Çıplak topraktan akan su daha bulanık ve topraklı, çimli topraktan akan su daha berraktı.", correct: true },
+                        { text: "İki kaptan da tamamen aynı renkte su aktı.", correct: false },
+                        { text: "Çimli topraktan hiç su akmadı ve toprak tamamen kaydı.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Çim ve kökler toprağı tutarak suyun sürüklemesini azalttı!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Bitki örtüsünü korumak doğa ve tarım için neden önemlidir?",
+                    options: [
+                        { text: "Bitki kökleri toprağı tutarak erozyonu önler ve verimli toprağın korunmasını sağlar.", correct: true },
+                        { text: "Bitkiler toprağı kurutup rüzgârla uçurmak için vardır.", correct: false },
+                        { text: "Erozyon tarım alanlarını her zaman daha verimli yapar.", correct: false }
+                    ],
+                    feedback: "Doğa Dostu Bilim İnsanı! Bitki örtüsünün erozyonu nasıl önlediğini kendi ellerinle kanıtladın!"
+                },
+                scienceDiscovery: "Bitki örtüsü ve kökler yağmur sularının toprağı sürüklemesini (erozyonu) azaltarak verimli toprağı ve doğal çevreyi korur."
+            },
+
+            // ==================== 4. SINIF DENEYLERİ (4 ADET) ====================
+            {
+                id: 201,
+                grade: 4,
+                unit: "Yer Kabuğu ve Dünya'mız",
+                unitCode: "FB.4.1.1",
+                badgeStyle: "bg-amber-100 text-amber-900 border-amber-300",
+                coverGradient: "from-amber-500 via-orange-500 to-stone-600",
+                title: "Alçı ve Deniz Kabuğu ile Kendi Fosilini Yap!",
+                subtitle: "Milyonlarca Yıl Önceki Canlı İzleri Nasıl Kayaçlaşır?",
+                curiosityQuestion: "Yumuşak kil veya alçı hamurunun içine bir yaprak ya da deniz kabuğu bastırıp kurutursak nasıl kalıcı bir taş izi oluşur?",
+                mediaCorner: {
+                    docTitle: "Kayaçlar, Mineraller ve Fosiller (4. Sınıf Bilim Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=4.+s%C4%B1n%C4%B1f+kaya%C3%A7lar+ve+fosiller+belgeseli",
+                    songTitle: "Dünya'mız ve Yer Kabuğu Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=yer+kabugu+dunya+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 118
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Yumuşak Zemin Kalıbını Hazırla",
+                        desc: "Karton kalıbın içine yumuşak oyun kili veya nemli kum/alçı karışımını yerleştirip üstünü düzleştir."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Kabuk veya Yaprakla İz Bırak",
+                        desc: "Deniz kabuğunu veya damarlı yaprağı yüzeye hafifçe bastırıp dikkatlice kaldırarak net iz oluştur."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Üzerine Alçı Dök ve Kurumasını Bekle",
+                        desc: "İzin üzerine sıvı alçı dök; sertleşip kuruyana kadar dokunmadan beklet."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Kalıptan Çıkar ve İncele",
+                        desc: "Sertleşen fosil modelini kalıptan çıkar ve büyüteçle kabartı ayrıntılarını incele."
+                    }
+                ],
+                materials: [
+                    { icon: "🐚", name: "Deniz kabuğu veya damarlı yaprak" },
+                    { icon: "🧱", name: "Alçı, su ve karton kalıp" },
+                    { icon: "🏺", name: "Oyun kili veya nemli kum" },
+                    { icon: "🔎", name: "Büyüteç" }
+                ],
+                handSkill: "Alçıyı ölçülü karıştırma, iz bırakma ve sertleşen modeli zedelemeden çıkarma.",
+                safetyNote: "Alçı tozunu soluma; alçıyı lavaboya değil çöp kutusuna at ve ellerini yıka.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Alçı kuruyup kalıptan çıkarıldığında ne gördün?",
+                    options: [
+                        { text: "Deniz kabuğunun şekli ve çizgileri sertleşmiş yüzeyde net bir iz olarak kaldı.", correct: true },
+                        { text: "Alçı tamamen eriyip kayboldu.", correct: false },
+                        { text: "Kabuğun hiçbir izi oluşmadı.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Sertleşen alçı canlının izini korudu!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Doğadaki fosiller nasıl oluşur?",
+                    options: [
+                        { text: "Canlı kalıntılarının tortullar altında kalıp zamanla taşlaşmasıyla oluşur.", correct: true },
+                        { text: "Fosiller yalnızca rüzgârla gökyüzünden düşer.", correct: false },
+                        { text: "Her canlı her gün anında fosile dönüşür.", correct: false }
+                    ],
+                    feedback: "Tebrikler Bilim Kaşifi! Yer kabuğunun gizemli tarihini keşfettin!"
+                },
+                scienceDiscovery: "Fosiller, geçmişte yaşamış canlıların kalıntı ve izlerinin tortul tabakalar altında uzun sürede korunmasıyla oluşur ve Dünya'nın geçmişi hakkında bilgi verir."
+            },
+            {
+                id: 202,
+                grade: 4,
+                unit: "Besinlerimiz",
+                unitCode: "FB.4.2.1",
+                badgeStyle: "bg-rose-100 text-rose-900 border-rose-300",
+                coverGradient: "from-rose-400 via-pink-500 to-amber-500",
+                title: "Gizli Yağ ve Nişasta Dedektifi",
+                subtitle: "Yiyeceklerin İçindeki Besin İçeriklerini Keşfet!",
+                curiosityQuestion: "Ceviz, patates, elma ve ekmeği özel testlerle incelersek hangilerinin yağ, hangilerinin karbonhidrat (nişasta) taşıdığını bulabilir miyiz?",
+                mediaCorner: {
+                    docTitle: "Besin İçerikleri: Karbonhidrat, Protein ve Yağlar (Belgesel)",
+                    docUrl: "https://www.youtube.com/results?search_query=4.+s%C4%B1n%C4%B1f+besin+i%C3%A7erikleri+e%C4%9Fitici+video",
+                    songTitle: "Dengeli Beslenme ve Vitaminler Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=dengeli+beslenme+vitaminler+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 122
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Yağ Testi İçin Kağıdı Bölümlere Ayır",
+                        desc: "Temiz bir beyaz kağıdı kutucuklara ayır ve üzerine ceviz, elma, sıvı yağ ve su etiketleri yaz."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Örnekleri Kağıda Sür ve Kurumasını Bekle",
+                        desc: "Ceviz ve elma parçalarını bastır, yan kutulara birer damla sıvı yağ ve su damlat; kurumaya bırak."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Kağıdı Işığa Tutarak Yağ Lekesini Bul",
+                        desc: "Kuruduktan sonra kağıdı ışığa tut; su lekesi kururken yağ lekesinin yarı saydam kaldığını gözlemle."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Nişasta Testini Karşılaştır",
+                        desc: "Patates, ekmek ve elma dilimlerine öğretmen/büyük gözetiminde iyot çözeltisi damlatıp renk değişimini kaydet."
+                    }
+                ],
+                materials: [
+                    { icon: "🥜", name: "Ceviz, patates, ekmek ve elma dilimleri" },
+                    { icon: "🫙", name: "Sıvı yağ, su ve damlalık" },
+                    { icon: "📄", name: "Beyaz kağıt ve kalem" },
+                    { icon: "🧪", name: "İyot çözeltisi (büyük gözetiminde)" }
+                ],
+                handSkill: "Düzenli tablo oluşturma, damlalıkla ölçülü damlatma ve renk/saydamlık karşılaştırma.",
+                safetyNote: "Deneydeki yiyecekleri ve iyot çözeltisini kesinlikle ağza alma; bitince ellerini yıka.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Kağıt kuruduktan sonra ışığa tutulduğunda hangi leke kaldı?",
+                    options: [
+                        { text: "Yağ içeren örneklerin bulunduğu yerde yarı saydam yağ lekesi kaldı.", correct: true },
+                        { text: "Tüm lekeler tamamen yok oldu.", correct: false },
+                        { text: "Sadece su damlası kağıdı kalıcı olarak saydamlaştırdı.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Yağ lekesi kuruyunca da kağıtta iz bırakır!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Neden farklı besinleri birlikte ve dengeli tüketmeliyiz?",
+                    options: [
+                        { text: "Her besin grubunun vücudumuzda farklı görevleri vardır; dengeli beslenme sağlığımızı korur.", correct: true },
+                        { text: "Tek bir besin tüm ihtiyaçlarımızı karşılar.", correct: false },
+                        { text: "Besinlerin içeriklerini bilmemize gerek yoktur.", correct: false }
+                    ],
+                    feedback: "Süper! Besin içeriklerini bilimsel deneylerle ayırt etmeyi başardın!"
+                },
+                scienceDiscovery: "Besinler karbonhidrat, yağ, protein, vitamin, su ve mineraller içerir; her biri vücudumuzda enerji verme, yapım-onarım veya düzenleme görevi üstlenir."
+            },
+            {
+                id: 203,
+                grade: 4,
+                unit: "Kuvvetin Etkileri",
+                unitCode: "FB.4.3.2",
+                badgeStyle: "bg-sky-100 text-sky-900 border-sky-300",
+                coverGradient: "from-sky-500 via-blue-600 to-indigo-600",
+                title: "Mıknatısın Görünmez Çekim Alanı ve Kutuplar",
+                subtitle: "Engellerin Arkasından Bile Çekebilen Gizemli Kuvvet!",
+                curiosityQuestion: "Bir kağıdın veya plastik kabın altına mıknatıs koyarsak üstteki ataşları dokunmadan dans ettirebilir miyiz?",
+                mediaCorner: {
+                    docTitle: "Mıknatıslar Nasıl Çalışır? (4. Sınıf Bilim Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=4.+s%C4%B1n%C4%B1f+m%C4%B1knat%C4%B1slar+e%C4%9Fitici+belgesel",
+                    songTitle: "Mıknatıs Kutupları: İter Çeker Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=m%C4%B1knat%C4%B1slar+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 126
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Mıknatısın Çektiği Maddeleri Ayır",
+                        desc: "Mıknatısı demir ataş, çivi, plastik kapak, silgi ve tahta parçasına yaklaştırıp hangilerini çektiğini gözlemle."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Kağıt Altından Ataş Hareket Ettir",
+                        desc: "Kartonun üstüne ataş koy, altından mıknatısı hareket ettirerek ataşın temas etmeden ilerlemesini sağla."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "İki Mıknatısın Kutuplarını Yaklaştır",
+                        desc: "İki mıknatısın uçlarını birbirine yaklaştır; aynı kutupların ittiğini, farklı kutupların çektiğini gözlemle."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Su İçindeki Ataşları Kurtar",
+                        desc: "Su dolu şeffaf bardağın dışından mıknatıs gezdirerek metal ataşları suyun içinden kenara çek."
+                    }
+                ],
+                materials: [
+                    { icon: "🧲", name: "2 adet çubuk veya halka mıknatıs" },
+                    { icon: "📎", name: "Metal ataş, demir çivi" },
+                    { icon: "🧸", name: "Plastik, tahta ve silgi gibi çeşitli nesneler" },
+                    { icon: "🥛", name: "Karton ve su dolu şeffaf bardak" }
+                ],
+                handSkill: "Mıknatısı kontrollü hareket ettirme, kutup etkileşimlerini test etme ve gözlemleri kaydetme.",
+                safetyNote: "Mıknatısları yutmamaya özen göster; telefon, tablet ve pusula gibi eşyalara çok yaklaştırma.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: İki mıknatıs birbirine yaklaştırıldığında ne oldu?",
+                    options: [
+                        { text: "Farklı kutuplar birbirini çekti, aynı kutuplar birbirini itti.", correct: true },
+                        { text: "Mıknatıslar yalnızca birbirini itti, hiç çekmedi.", correct: false },
+                        { text: "Mıknatıslar sadece tahta ve plastik nesneleri çekti.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Kutupların itme ve çekme kuralını net biçimde gördün!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Mıknatıs kuvveti hakkında hangi sonuca varırız?",
+                    options: [
+                        { text: "Mıknatıs temas etmeden de etki edebilir ve kağıt, plastik, su gibi maddelerin arkasından çekebilir.", correct: true },
+                        { text: "Mıknatıs yalnızca altın ve alüminyum paraları çeker.", correct: false },
+                        { text: "Mıknatısın çekim gücü kalın engellerin arkasında hiç çalışmaz.", correct: false }
+                    ],
+                    feedback: "Tebrikler! Mıknatıs kutuplarının temel kuralını kendi ellerinle keşfettin!"
+                },
+                scienceDiscovery: "Mıknatıslar demir, nikel ve kobalt gibi maddeleri çeker; aynı kutuplar birbirini iter, zıt kutuplar birbirini çeker ve bu kuvvet bazı maddelerin arkasından da etki eder."
+            },
+            {
+                id: 204,
+                grade: 4,
+                unit: "Basit Elektrik Devreleri",
+                unitCode: "FB.4.7.1",
+                badgeStyle: "bg-yellow-100 text-yellow-900 border-yellow-300",
+                coverGradient: "from-yellow-400 via-amber-500 to-orange-500",
+                title: "Kendi El Fenerini ve Basit Elektrik Devreni Kur!",
+                subtitle: "Pil, Kablo, Anahtar ve Ampul ile Işığı Yak",
+                curiosityQuestion: "Kablolardan biri kopuk kalırsa veya anahtar açık durursa ampul neden ışık vermez?",
+                mediaCorner: {
+                    docTitle: "Basit Elektrik Devreleri ve Enerji (Çocuk Belgeseli)",
+                    docUrl: "https://www.youtube.com/results?search_query=4.+s%C4%B1n%C4%B1f+basit+elektrik+devreleri+e%C4%9Fitici+video",
+                    songTitle: "Elektrik Tasarrufu ve Ampul Çocuk Şarkısı",
+                    songUrl: "https://www.youtube.com/results?search_query=elektrik+tasarrufu+%C3%A7ocuk+%C5%9Fark%C4%B1s%C4%B1",
+                    melodyTempo: 130
+                },
+                steps: [
+                    {
+                        stepNum: 1,
+                        title: "Pil, Duy, Ampul ve Kabloları Hazırla",
+                        desc: "Pil yatağına pili yerleştir; ampulü duyuna tak ve bağlantı kablolarını hazırla."
+                    },
+                    {
+                        stepNum: 2,
+                        title: "Kapalı Devre Bağlantısını Kur",
+                        desc: "Kablolarla pil, anahtar ve ampul arasında boşluk kalmayacak şekilde kapalı bir yol oluştur."
+                    },
+                    {
+                        stepNum: 3,
+                        title: "Anahtarı Açıp Kapatarak Ampulü Test Et",
+                        desc: "Anahtarı kapattığında ampulün yandığını, açtığında ise söndüğünü gözlemle."
+                    },
+                    {
+                        stepNum: 4,
+                        title: "Devreyi Karton Kutuya Yerleştirip El Feneri Yap",
+                        desc: "Devreyi küçük bir karton kutu içine sabit yerleştirerek kendi mini el fenerini tamamla."
+                    }
+                ],
+                materials: [
+                    { icon: "🔋", name: "Pil ve pil yatağı" },
+                    { icon: "💡", name: "Küçük ampul ve duy" },
+                    { icon: "🔌", name: "Bağlantı kabloları ve anahtar" },
+                    { icon: "📦", name: "Küçük karton kutu (el feneri gövdesi için)" }
+                ],
+                handSkill: "Kablosu gevşek bağlantıları sıkma, anahtar mekanizmasını kullanma ve kutu içinde düzen kurma.",
+                safetyNote: "Yalnızca düşük gerilimli pil kullan; şehir elektriği ve prizlerle kesinlikle deney yapma.",
+                observationQ: {
+                    question: "1. Gözlem Kaydı: Devrede anahtar kapalıyken ve kablolar tam bağlıyken ne oldu?",
+                    options: [
+                        { text: "Elektrik akımı tamamlandı ve ampul ışık verdi.", correct: true },
+                        { text: "Pil tamamen patladı ve ampul kırıldı.", correct: false },
+                        { text: "Anahtar kapatıldığında ampul her zaman söner.", correct: false }
+                    ],
+                    feedback: "Harika gözlem! Kapalı devrede ampul parlak ışık verdi!"
+                },
+                inferenceQ: {
+                    question: "2. Bilimsel Çıkarım: Kablo bağlantılarından biri çıkarsa ampul neden yanmaz?",
+                    options: [
+                        { text: "Devre yolu kesildiği (açık devre olduğu) için elektrik akışı iletilemez.", correct: true },
+                        { text: "Pil kendi kendine soğuduğu için ışık durur.", correct: false },
+                        { text: "Ampul yalnızca tek kabloyla çalışır.", correct: false }
+                    ],
+                    feedback: "Muhteşem Elektrik Mühendisi! Günlük yaşamımızdaki aydınlatma sisteminin sırrını çözdün!"
+                },
+                scienceDiscovery: "Basit bir elektrik devresi pil, bağlantı kablosu, anahtar ve ampulden oluşur; ampulün yanması için devrenin tamamlanmış olması gerekir."
+            }
+        ];
+
+        // =========================================================================
+        // 2. UYGULAMA DURUMU (SAYFA 1: KAPAK, SAYFA 2: SINIF, SAYFA 3: LİSTE, SAYFA 4: DETAY)
+        // =========================================================================
+        let currentPage = 'cover'; // 'cover' | 'gradeSelect' | 'gradeHome' | 'detail'
+        let selectedGrade = 3;
+        let currentExpId = null;
+        let selectedUnit = 'Tümü';
+
+        // =========================================================================
+        // 2.1 WEB AUDIO API: TARAYICI İÇİ NEŞELİ DENEY MELODİSİ ÇALAR
+        // =========================================================================
+        let audioCtx = null;
+        let melodyInterval = null;
+        let isMelodyPlaying = false;
+        let playingExpId = null;
+
+        function stopExperimentMelody(shouldRender = true) {
+            if (melodyInterval) {
+                clearInterval(melodyInterval);
+                melodyInterval = null;
+            }
+            isMelodyPlaying = false;
+            playingExpId = null;
+            if (shouldRender) render();
+        }
+
+        function toggleExperimentMelody(expId, tempo = 120) {
+            if (isMelodyPlaying && playingExpId === expId) {
+                stopExperimentMelody(true);
+                showToast("Deney melodisi durduruldu 🔇");
+                return;
+            }
+
+            stopExperimentMelody(false);
+
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                // Çocuk dostu, sıcak marimba/ksilofon tınılı keşif melodisi notaları (Do Majör pentatonik)
+                const notes = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 1046.50, 783.99];
+                let step = 0;
+
+                const playNote = () => {
+                    if (!isMelodyPlaying || !audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[step % notes.length], now);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.075, now + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                    step++;
+                };
+
+                isMelodyPlaying = true;
+                playingExpId = expId;
+                playNote();
+                const intervalMs = Math.round(60000 / tempo);
+                melodyInterval = setInterval(playNote, intervalMs);
+                showToast("Neşeli bilim melodisi çalıyor! Deneyine odaklan 🎶");
+                render();
+            } catch (err) {
+                showToast("Tarayıcı ses çaları başlatılamadı.");
+            }
+        }
+
+        // Gerçek QR Kod Çizimi (QRious kütüphanesi ile)
+        function drawDiscoveryQRCode() {
+            const canvas = document.getElementById('discoveryQrCanvas');
+            if (!canvas) return;
+            const url = canvas.getAttribute('data-url');
+            if (!url || typeof QRious === 'undefined') return;
+
+            new QRious({
+                element: canvas,
+                value: url,
+                size: 108,
+                level: 'M',
+                background: '#FFFFFF',
+                foreground: '#0F172A'
+            });
+        }
+
+        let userProgress = JSON.parse(localStorage.getItem('bilimKasifleriFullV4')) || {
+            completedIds: [],
+            checkedMaterials: {},
+            completedSteps: {},
+            obsAnswers: {},
+            infAnswers: {}
+        };
+
+        function saveProgress() {
+            localStorage.setItem('bilimKasifleriFullV4', JSON.stringify(userProgress));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('translate-y-28', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-28', 'opacity-0');
+            }, 3100);
+        }
+
+        function launchConfetti() {
+            const colors = ['#FACC15', '#38BDF8', '#FB7185', '#34D399', '#A78BFA', '#FB923C'];
+            for (let i = 0; i < 38; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-sm';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.width = (Math.random() * 8 + 7) + 'px';
+                piece.style.height = (Math.random() * 8 + 7) + 'px';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDelay = (Math.random() * 0.4) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3100);
+            }
+        }
+
+        // Navigasyon Fonksiyonları
+        function goToCover() {
+            stopExperimentMelody(false);
+            currentPage = 'cover';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function goToGradeSelect() {
+            stopExperimentMelody(false);
+            currentPage = 'gradeSelect';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function selectGrade(grade) {
+            stopExperimentMelody(false);
+            selectedGrade = grade;
+            selectedUnit = 'Tümü';
+            currentPage = 'gradeHome';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function openExperiment(id) {
+            if (playingExpId !== id) {
+                stopExperimentMelody(false);
+            }
+            currentExpId = id;
+            currentPage = 'detail';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function filterUnit(unit) {
+            selectedUnit = unit;
+            render();
+        }
+
+        function toggleMaterial(expId, idx) {
+            const key = `${expId}-${idx}`;
+            userProgress.checkedMaterials[key] = !userProgress.checkedMaterials[key];
+            saveProgress();
+            render();
+        }
+
+        function toggleStep(expId, idx) {
+            const key = `${expId}-${idx}`;
+            userProgress.completedSteps[key] = !userProgress.completedSteps[key];
+            if (userProgress.completedSteps[key]) {
+                showToast(`Harika! ${idx + 1}. adımı kendi ellerinle tamamladın! 👏`);
+            }
+            saveProgress();
+            render();
+        }
+
+        function checkBadgeEarned(expId) {
+            const exp = experimentsData.find(e => e.id === expId);
+            if (!exp) return;
+            const obsOk = userProgress.obsAnswers[expId] !== undefined && exp.observationQ.options[userProgress.obsAnswers[expId]]?.correct;
+            const infOk = userProgress.infAnswers[expId] !== undefined && exp.inferenceQ.options[userProgress.infAnswers[expId]]?.correct;
+
+            if (obsOk && infOk && !userProgress.completedIds.includes(expId)) {
+                userProgress.completedIds.push(expId);
+                launchConfetti();
+                showToast("TEBRİKLER! Bilim Kaşifi Rozeti kazandın! 🏅🎉");
+            }
+        }
+
+        function answerObservation(expId, optIdx, isCorrect) {
+            userProgress.obsAnswers[expId] = optIdx;
+            if (!isCorrect) {
+                showToast("Deney sonucuna tekrar bakıp doğru gözlemi işaretleyebilirsin! 🔍");
+            }
+            checkBadgeEarned(expId);
+            saveProgress();
+            render();
+        }
+
+        function answerInference(expId, optIdx, isCorrect) {
+            userProgress.infAnswers[expId] = optIdx;
+            if (!isCorrect) {
+                showToast("Bilim Kaşifi Sırrı'nı okuyup tekrar düşünmeye ne dersin? 💡");
+            }
+            checkBadgeEarned(expId);
+            saveProgress();
+            render();
+        }
+
+        // =========================================================================
+        // 3. SAYFA 1 İLLÜSTRASYONU: PDF SAYFA 1 BİREBİR SAHNE (YÜKSEK DETAYLI)
+        // =========================================================================
+        function getCoverHeroIllustration() {
+            return `
+            <svg viewBox="0 0 820 450" class="w-full h-full object-cover select-none">
+                <defs>
+                    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#E2E8F0"/>
+                        <stop offset="100%" stop-color="#CBD5E1"/>
+                    </linearGradient>
+                    <linearGradient id="deskTopGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#F59E0B"/>
+                        <stop offset="45%" stop-color="#D97706"/>
+                        <stop offset="100%" stop-color="#B45309"/>
+                    </linearGradient>
+                    <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FED7AA"/>
+                        <stop offset="100%" stop-color="#FDBA74"/>
+                    </linearGradient>
+                    <radialGradient id="hairGrad" cx="45%" cy="35%" r="60%">
+                        <stop offset="0%" stop-color="#92400E"/>
+                        <stop offset="70%" stop-color="#78350F"/>
+                        <stop offset="100%" stop-color="#451A03"/>
+                    </radialGradient>
+                    <radialGradient id="greenPotion" cx="40%" cy="40%" r="65%">
+                        <stop offset="0%" stop-color="#BEF264"/>
+                        <stop offset="55%" stop-color="#65A30D"/>
+                        <stop offset="100%" stop-color="#3F6212"/>
+                    </radialGradient>
+                    <radialGradient id="spacePortal" cx="50%" cy="50%" r="55%">
+                        <stop offset="0%" stop-color="#1E3A8A"/>
+                        <stop offset="65%" stop-color="#0F172A"/>
+                        <stop offset="100%" stop-color="#020617"/>
+                    </radialGradient>
+                    <linearGradient id="glassReflection" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+                        <stop offset="45%" stop-color="#E0F2FE" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+                    </linearGradient>
+                    <filter id="softDropShadow" x="-15%" y="-15%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.24"/>
+                    </filter>
+                </defs>
+
+                <!-- Laboratuvar Duvarı & Pencere -->
+                <rect width="820" height="335" fill="url(#wallGrad)"/>
+                <!-- Pencere -->
+                <rect x="425" y="25" width="165" height="175" rx="10" fill="#BAE6FD" stroke="#F8FAFC" stroke-width="8"/>
+                <path d="M430 165 Q465 125 505 155 Q545 120 585 160 L585 195 L430 195 Z" fill="#4ADE80"/>
+                <line x1="507" y1="25" x2="507" y2="200" stroke="#F8FAFC" stroke-width="6"/>
+                <line x1="425" y1="112" x2="590" y2="112" stroke="#F8FAFC" stroke-width="6"/>
+
+                <!-- Sol Üst Hücre Posteri & Vücut Posteri -->
+                <g filter="url(#softDropShadow)">
+                    <rect x="26" y="18" width="96" height="112" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                    <ellipse cx="74" cy="74" rx="34" ry="42" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+                    <circle cx="74" cy="68" r="14" fill="#8B5CF6"/>
+                    <ellipse cx="58" cy="88" rx="8" ry="5" fill="#F97316"/>
+                    <ellipse cx="90" cy="84" rx="7" ry="10" fill="#10B981"/>
+                </g>
+                <g filter="url(#softDropShadow)">
+                    <rect x="26" y="148" width="90" height="122" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                    <circle cx="71" cy="172" r="11" fill="#FDBA74"/>
+                    <rect x="55" y="186" width="32" height="54" rx="10" fill="#FB923C"/>
+                    <path d="M64 195 Q71 215 78 195" stroke="#EF4444" stroke-width="5" fill="none"/>
+                </g>
+
+                <!-- Üst Raf & Renkli Şişeler -->
+                <rect x="175" y="64" width="165" height="11" rx="4" fill="#B45309" filter="url(#softDropShadow)"/>
+                <circle cx="248" cy="44" r="18" fill="#3B82F6" stroke="#F8FAFC" stroke-width="2"/>
+                <rect x="282" y="26" width="10" height="36" rx="4" fill="#EF4444"/>
+                <rect x="298" y="26" width="10" height="36" rx="4" fill="#22C55E"/>
+                <rect x="314" y="26" width="10" height="36" rx="4" fill="#FACC15"/>
+
+                <!-- Sol Rafta Kitaplar & Molekül Modeli -->
+                <rect x="148" y="220" width="84" height="14" rx="4" fill="#2563EB"/>
+                <rect x="144" y="206" width="88" height="14" rx="4" fill="#F97316"/>
+                <rect x="150" y="192" width="80" height="14" rx="4" fill="#16A34A"/>
+                <!-- Molekül -->
+                <line x1="265" y1="215" x2="292" y2="195" stroke="#475569" stroke-width="4"/>
+                <line x1="292" y1="195" x2="318" y2="212" stroke="#475569" stroke-width="4"/>
+                <line x1="292" y1="195" x2="290" y2="170" stroke="#475569" stroke-width="4"/>
+                <circle cx="292" cy="195" r="9" fill="#FACC15"/>
+                <circle cx="265" cy="215" r="7" fill="#3B82F6"/>
+                <circle cx="318" cy="212" r="7" fill="#EF4444"/>
+                <circle cx="290" cy="170" r="7" fill="#22C55E"/>
+
+                <!-- Sağ Üst Uzay Penceresi & Roket -->
+                <path d="M565 0 L820 0 L820 215 Q685 215 620 140 Q565 75 565 0 Z" fill="url(#spacePortal)" filter="url(#softDropShadow)"/>
+                <ellipse cx="695" cy="155" rx="42" ry="18" fill="none" stroke="#818CF8" stroke-width="4" transform="rotate(-15 695 155)"/>
+                <ellipse cx="695" cy="155" rx="24" ry="10" fill="none" stroke="#38BDF8" stroke-width="3" transform="rotate(-15 695 155)"/>
+                <!-- Roket -->
+                <g transform="translate(745, 58) rotate(38)">
+                    <path d="M0 -42 Q22 -12 18 28 L-18 28 Q-22 -12 0 -42 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                    <path d="M0 -42 Q12 -24 14 -14 L-14 -14 Q-12 -24 0 -42 Z" fill="#EF4444"/>
+                    <circle cx="0" cy="2" r="8" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+                    <path d="M-12 28 L0 58 L12 28 Z" fill="#F97316"/>
+                </g>
+                <circle cx="615" cy="45" r="2.5" fill="#FDE047"/><circle cx="655" cy="95" r="2" fill="#FFF"/><circle cx="785" cy="145" r="2.5" fill="#FDE047"/>
+
+                <!-- Sağda Teleskop -->
+                <g filter="url(#softDropShadow)">
+                    <line x1="720" y1="190" x2="695" y2="270" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="720" y1="190" x2="748" y2="270" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <g transform="translate(715, 165) rotate(-32)">
+                        <rect x="-55" y="-14" width="110" height="28" rx="8" fill="#64748B" stroke="#1E293B" stroke-width="2.5"/>
+                        <rect x="42" y="-17" width="18" height="34" rx="4" fill="#334155"/>
+                    </g>
+                </g>
+
+                <!-- ORTADAKİ NEŞELİ ÇOCUK BİLİM İNSANI -->
+                <g filter="url(#softDropShadow)">
+                    <!-- Kıvırcık Kahverengi Saç (Arka Hacim) -->
+                    <circle cx="342" cy="128" r="34" fill="url(#hairGrad)"/>
+                    <circle cx="445" cy="130" r="34" fill="url(#hairGrad)"/>
+                    <circle cx="362" cy="92" r="36" fill="url(#hairGrad)"/>
+                    <circle cx="418" cy="92" r="36" fill="url(#hairGrad)"/>
+                    <circle cx="390" cy="80" r="38" fill="url(#hairGrad)"/>
+
+                    <!-- Beyaz Laboratuvar Önlüğü & Yeşil Atom Tişört -->
+                    <path d="M312 330 Q320 225 390 225 Q460 225 468 330 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+                    <path d="M366 226 L390 288 L414 226 Z" fill="#65A30D"/>
+                    <!-- Yaka -->
+                    <path d="M358 225 L376 268 L362 276 L345 234 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+                    <path d="M422 225 L404 268 L418 276 L435 234 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+
+                    <!-- Boyun ve Yüz -->
+                    <rect x="378" y="198" width="24" height="30" rx="10" fill="url(#skinGrad)"/>
+                    <ellipse cx="392" cy="154" rx="54" ry="56" fill="url(#skinGrad)"/>
+                    <!-- Kulak -->
+                    <circle cx="337" cy="158" r="11" fill="#FDBA74"/>
+
+                    <!-- Ön Kıvırcık Saç Lüleleri -->
+                    <circle cx="352" cy="106" r="20" fill="url(#hairGrad)"/>
+                    <circle cx="382" cy="98" r="22" fill="url(#hairGrad)"/>
+                    <circle cx="416" cy="102" r="21" fill="url(#hairGrad)"/>
+                    <circle cx="440" cy="118" r="18" fill="url(#hairGrad)"/>
+
+                    <!-- Şeffaf Koruyucu Laboratuvar Gözlüğü -->
+                    <rect x="346" y="130" width="96" height="40" rx="14" fill="#E0F2FE" fill-opacity="0.55" stroke="#38BDF8" stroke-width="4"/>
+                    <line x1="392" y1="148" x2="398" y2="148" stroke="#0284C7" stroke-width="4"/>
+
+                    <!-- Neşeli Büyük Gözler & Gülümseme -->
+                    <circle cx="372" cy="150" r="9" fill="#1E293B"/>
+                    <circle cx="375" cy="147" r="3" fill="#FFFFFF"/>
+                    <circle cx="416" cy="150" r="9" fill="#1E293B"/>
+                    <circle cx="419" cy="147" r="3" fill="#FFFFFF"/>
+                    <!-- Kaşlar -->
+                    <path d="M360 133 Q372 126 383 133" stroke="#451A03" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    <path d="M405 133 Q416 126 427 133" stroke="#451A03" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    <!-- Mutlu Ağız -->
+                    <path d="M376 174 Q395 194 414 174 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+                    <path d="M380 175 Q395 181 410 175 Z" fill="#FFFFFF"/>
+
+                    <!-- Sol Elinde Yeşil Sıvılı Erlenmayer Şişesi -->
+                    <path d="M446 250 Q482 235 495 195" stroke="#F8FAFC" stroke-width="24" stroke-linecap="round" fill="none"/>
+                    <circle cx="496" cy="186" r="14" fill="url(#skinGrad)"/>
+                    <!-- Erlenmayer Cam Şişe -->
+                    <path d="M484 128 L508 128 L508 152 L532 204 Q535 212 524 212 L468 212 Q457 212 460 204 L484 152 Z" fill="url(#glassReflection)" stroke="#64748B" stroke-width="2.5"/>
+                    <path d="M472 178 L520 178 L530 204 Q532 210 524 210 L468 210 Q460 210 462 204 Z" fill="url(#greenPotion)"/>
+                    <circle cx="486" cy="196" r="4" fill="#ECFCCB"/><circle cx="504" cy="192" r="5" fill="#ECFCCB"/><circle cx="495" cy="185" r="3" fill="#ECFCCB"/>
+
+                    <!-- Sağ Elinde Büyüteç -->
+                    <path d="M346 255 Q388 265 415 245" stroke="#F8FAFC" stroke-width="22" stroke-linecap="round" fill="none"/>
+                    <line x1="412" y1="252" x2="432" y2="212" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="445" cy="186" r="30" fill="#FEF9C3" fill-opacity="0.55" stroke="#334155" stroke-width="6"/>
+                    <circle cx="420" cy="242" r="13" fill="url(#skinGrad)"/>
+                </g>
+
+                <!-- AHŞAP DENEY MASASI -->
+                <rect x="0" y="315" width="820" height="135" fill="url(#deskTopGrad)"/>
+                <line x1="0" y1="315" x2="820" y2="315" stroke="#FDE68A" stroke-width="4"/>
+
+                <!-- MASA ÜZERİ OBJELER (Soldan Sağa PDF Sayfa 1'e Birebir) -->
+                <!-- 1. Sol Alt Saksıda Bitki & Büyüteç -->
+                <g filter="url(#softDropShadow)">
+                    <path d="M22 365 L86 365 L78 425 L30 425 Z" fill="#EA580C"/>
+                    <rect x="18" y="355" width="72" height="12" rx="4" fill="#F97316"/>
+                    <path d="M54 355 L54 312" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>
+                    <ellipse cx="38" cy="328" rx="16" ry="8" fill="#22C55E" transform="rotate(-25 38 328)"/>
+                    <ellipse cx="70" cy="324" rx="16" ry="8" fill="#22C55E" transform="rotate(25 70 324)"/>
+                    <ellipse cx="54" cy="306" rx="10" ry="15" fill="#4ADE80"/>
+                </g>
+
+                <!-- 2. Mikroskop -->
+                <g filter="url(#softDropShadow)" transform="translate(82, 185)">
+                    <rect x="12" y="160" width="78" height="18" rx="6" fill="#334155"/>
+                    <path d="M35 160 Q12 115 36 65 L52 72 Q32 115 52 160 Z" fill="#E2E8F0" stroke="#475569" stroke-width="2.5"/>
+                    <rect x="38" y="34" width="18" height="44" rx="4" fill="#64748B" transform="rotate(-22 47 56)"/>
+                    <rect x="32" y="114" width="48" height="8" rx="2" fill="#1E293B"/>
+                    <circle cx="38" cy="134" r="9" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+                </g>
+
+                <!-- 3. 3'lü Deney Tüpü Standı -->
+                <g filter="url(#softDropShadow)" transform="translate(186, 248)">
+                    <rect x="0" y="96" width="96" height="14" rx="4" fill="#0284C7"/>
+                    <rect x="6" y="36" width="84" height="10" rx="3" fill="#0EA5E9"/>
+                    <rect x="8" y="36" width="8" height="62" fill="#0284C7"/>
+                    <rect x="80" y="36" width="8" height="62" fill="#0284C7"/>
+                    <!-- Pembe, Mavi, Yeşil Tüpler -->
+                    <rect x="20" y="12" width="14" height="82" rx="7" fill="url(#glassReflection)" stroke="#64748B" stroke-width="1.5"/>
+                    <rect x="22" y="42" width="10" height="50" rx="5" fill="#EC4899"/>
+                    <rect x="42" y="12" width="14" height="82" rx="7" fill="url(#glassReflection)" stroke="#64748B" stroke-width="1.5"/>
+                    <rect x="44" y="48" width="10" height="44" rx="5" fill="#38BDF8"/>
+                    <rect x="64" y="12" width="14" height="82" rx="7" fill="url(#glassReflection)" stroke="#64748B" stroke-width="1.5"/>
+                    <rect x="66" y="38" width="10" height="54" rx="5" fill="#84CC16"/>
+                </g>
+
+                <!-- 4. Açık Spiralli Deney Defteri (?, Büyüteç, Ampul çizimli) -->
+                <g filter="url(#softDropShadow)" transform="translate(275, 325)">
+                    <path d="M12 18 L112 8 L215 18 L205 98 L112 88 L5 98 Z" fill="#FEFCE8" stroke="#D97706" stroke-width="3"/>
+                    <line x1="112" y1="8" x2="112" y2="88" stroke="#94A3B8" stroke-width="3"/>
+                    <!-- Sol Sayfa: ? İşareti -->
+                    <text x="60" y="65" text-anchor="middle" fill="#6366F1" font-size="44" font-weight="900">?</text>
+                    <!-- Sağ Sayfa: Büyüteç ve Ampul -->
+                    <circle cx="155" cy="34" r="11" fill="none" stroke="#0284C7" stroke-width="3"/>
+                    <line x1="163" y1="42" x2="173" y2="52" stroke="#0284C7" stroke-width="3.5"/>
+                    <circle cx="160" cy="70" r="10" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+                </g>
+
+                <!-- 5. Şeffaf Saksıda Filiz & Mor Sıvılı Beher -->
+                <g filter="url(#softDropShadow)" transform="translate(476, 250)">
+                    <rect x="0" y="48" width="76" height="68" rx="8" fill="url(#glassReflection)" stroke="#64748B" stroke-width="2"/>
+                    <rect x="3" y="72" width="70" height="42" rx="5" fill="#78350F"/>
+                    <path d="M38 72 L38 18" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round"/>
+                    <ellipse cx="22" cy="42" rx="16" ry="7" fill="#22C55E" transform="rotate(-24 22 42)"/>
+                    <ellipse cx="54" cy="36" rx="16" ry="7" fill="#22C55E" transform="rotate(24 54 36)"/>
+                    <ellipse cx="24" cy="22" rx="14" ry="6" fill="#4ADE80" transform="rotate(-18 24 22)"/>
+                    <ellipse cx="52" cy="18" rx="14" ry="6" fill="#4ADE80" transform="rotate(18 52 18)"/>
+                </g>
+                <!-- Mor Sıvılı Dereceli Beher -->
+                <g filter="url(#softDropShadow)" transform="translate(566, 246)">
+                    <rect x="0" y="16" width="66" height="92" rx="6" fill="url(#glassReflection)" stroke="#64748B" stroke-width="2"/>
+                    <rect x="3" y="54" width="60" height="52" rx="4" fill="#8B5CF6"/>
+                    <path d="M44 30 L56 30 M44 45 L56 45 M44 60 L56 60 M44 75 L56 75" stroke="#1E293B" stroke-width="2"/>
+                </g>
+
+                <!-- 6. Sevimli Beyaz Mini Robot & Dünya Küresi -->
+                <g filter="url(#softDropShadow)" transform="translate(636, 248)">
+                    <line x1="36" y1="0" x2="36" y2="16" stroke="#38BDF8" stroke-width="3"/>
+                    <circle cx="36" cy="0" r="5" fill="#38BDF8"/>
+                    <rect x="10" y="14" width="52" height="38" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2.5"/>
+                    <rect x="18" y="22" width="36" height="22" rx="9" fill="#0F172A"/>
+                    <circle cx="28" cy="32" r="4" fill="#38BDF8"/>
+                    <circle cx="44" cy="32" r="4" fill="#38BDF8"/>
+                    <rect x="16" y="54" width="40" height="36" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2.5"/>
+                    <path d="M14 62 Q-2 52 4 38" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round" fill="none"/>
+                </g>
+                <!-- Dünya Küresi -->
+                <g filter="url(#softDropShadow)" transform="translate(715, 226)">
+                    <circle cx="42" cy="42" r="38" fill="#0284C7" stroke="#F8FAFC" stroke-width="2"/>
+                    <path d="M22 25 Q38 18 48 34 Q35 48 20 42 Z" fill="#22C55E"/>
+                    <path d="M52 42 Q68 38 66 58 Q50 66 46 52 Z" fill="#22C55E"/>
+                    <path d="M18 82 L66 82 L56 96 L28 96 Z" fill="#92400E"/>
+                </g>
+
+                <!-- 7. Sağ Alt Kitap Yığını -->
+                <g filter="url(#softDropShadow)" transform="translate(555, 326)">
+                    <rect x="10" y="68" width="145" height="20" rx="5" fill="#4F46E5"/>
+                    <rect x="6" y="48" width="150" height="20" rx="5" fill="#0284C7"/>
+                    <rect x="12" y="28" width="142" height="20" rx="5" fill="#EA580C"/>
+                    <rect x="8" y="8" width="148" height="20" rx="5" fill="#84CC16"/>
+                </g>
+            </svg>`;
+        }
+
+        // =========================================================================
+        // 4. BİLİM ÇOCUK DERGİSİ: YÜKSEK DETAYLI, ORGANİK GÖLGELİ 4 ADIM RESİMLERİ
+        // =========================================================================
+        function getMagazineStepIllustration(expId, stepNum) {
+            const richDefs = `
+                <defs>
+                    <linearGradient id="warmWall" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FFFBEB"/>
+                        <stop offset="55%" stop-color="#FEF3C7"/>
+                        <stop offset="100%" stop-color="#FDE68A"/>
+                    </linearGradient>
+                    <linearGradient id="skyWall" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#F0F9FF"/>
+                        <stop offset="55%" stop-color="#E0F2FE"/>
+                        <stop offset="100%" stop-color="#BAE6FD"/>
+                    </linearGradient>
+                    <linearGradient id="mintWall" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ECFDF5"/>
+                        <stop offset="55%" stop-color="#D1FAE5"/>
+                        <stop offset="100%" stop-color="#A7F3D0"/>
+                    </linearGradient>
+                    <linearGradient id="woodDesk" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#F59E0B"/>
+                        <stop offset="35%" stop-color="#D97706"/>
+                        <stop offset="100%" stop-color="#92400E"/>
+                    </linearGradient>
+                    <linearGradient id="realisticGlass" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+                        <stop offset="28%" stop-color="#E0F2FE" stop-opacity="0.32"/>
+                        <stop offset="75%" stop-color="#BAE6FD" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+                    </linearGradient>
+                    <radialGradient id="windowSunlight" cx="85%" cy="18%" r="55%">
+                        <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.95"/>
+                        <stop offset="100%" stop-color="#FEF9C3" stop-opacity="0"/>
+                    </radialGradient>
+                    <filter id="objShadow" x="-15%" y="-15%" width="130%" height="135%">
+                        <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#451A03" flood-opacity="0.24"/>
+                    </filter>
+                </defs>`;
+
+            const key = `${expId}-${stepNum}`;
+            switch (key) {
+                // ---------- 3. SINIF DENEY 101: MAYA VE KABARMA YARIŞI ----------
+                case "101-1":
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="url(#warmWall)"/>
+                        <circle cx="315" cy="35" r="95" fill="url(#windowSunlight)"/>
+                        <rect x="0" y="152" width="360" height="68" fill="url(#woodDesk)"/>
+                        <path d="M0 175 Q175 168 360 178 M0 198 Q185 204 360 196" stroke="#78350F" stroke-width="2" opacity="0.32" fill="none"/>
+                        <g filter="url(#objShadow)">
+                            <!-- Şişe A -->
+                            <path d="M100 62 L124 62 L138 100 L138 168 Q138 176 128 176 L96 176 Q86 176 86 168 L86 100 Z" fill="url(#realisticGlass)" stroke="#38BDF8" stroke-width="2.5"/>
+                            <path d="M88 130 L136 130 L136 168 Q136 174 128 174 L96 174 Q88 174 88 168 Z" fill="#FDE68A"/>
+                            <rect x="93" y="138" width="38" height="20" rx="6" fill="#10B981"/>
+                            <text x="112" y="152" text-anchor="middle" fill="white" font-size="11" font-weight="900">A KABI</text>
+                            <!-- Şişe B -->
+                            <path d="M224 62 L248 62 L262 100 L262 168 Q262 176 252 176 L220 176 Q210 176 210 168 L210 100 Z" fill="url(#realisticGlass)" stroke="#38BDF8" stroke-width="2.5"/>
+                            <path d="M212 130 L260 130 L260 168 Q260 174 252 174 L220 174 Q212 174 212 168 Z" fill="#BAE6FD"/>
+                            <rect x="217" y="138" width="38" height="20" rx="6" fill="#64748B"/>
+                            <text x="236" y="152" text-anchor="middle" fill="white" font-size="11" font-weight="900">B KABI</text>
+                            <!-- Çocuk Eli ve Ölçü Kaşığı -->
+                            <path d="M12 42 Q64 38 94 50" stroke="#FDBA74" stroke-width="19" stroke-linecap="round" fill="none"/>
+                            <ellipse cx="106" cy="52" rx="15" ry="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                            <circle cx="112" cy="68" r="2.5" fill="#FFF"/><circle cx="115" cy="80" r="2" fill="#FFF"/><circle cx="110" cy="92" r="2.5" fill="#FFF"/>
+                        </g>
+                    </svg>`;
+                case "101-2":
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="url(#mintWall)"/>
+                        <rect x="0" y="152" width="360" height="68" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <path d="M132 66 L158 66 L172 106 L172 170 Q172 178 162 178 L128 178 Q118 178 118 170 L118 106 Z" fill="url(#realisticGlass)" stroke="#0EA5E9" stroke-width="2.5"/>
+                            <path d="M120 132 L170 132 L170 170 Q170 176 162 176 L128 176 Q120 176 120 170 Z" fill="#FDE047"/>
+                            <rect x="125" y="142" width="40" height="20" rx="6" fill="#10B981"/>
+                            <text x="145" y="156" text-anchor="middle" fill="white" font-size="11" font-weight="900">A KABI</text>
+                            <g transform="translate(184, 20) rotate(28)">
+                                <rect x="0" y="0" width="58" height="40" rx="8" fill="#F43F5E" stroke="#BE123C" stroke-width="2"/>
+                                <text x="29" y="24" text-anchor="middle" fill="white" font-size="11" font-weight="900">MAYA</text>
+                            </g>
+                            <path d="M300 34 Q256 30 226 42" stroke="#FDBA74" stroke-width="19" stroke-linecap="round" fill="none"/>
+                            <circle cx="152" cy="64" r="2.5" fill="#D97706"/><circle cx="146" cy="78" r="2.5" fill="#B45309"/><circle cx="150" cy="94" r="2.5" fill="#D97706"/>
+                        </g>
+                    </svg>`;
+                case "101-3":
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="url(#skyWall)"/>
+                        <rect x="0" y="152" width="360" height="68" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <path d="M108 75 L132 75 L144 110 L144 168 Q144 176 135 176 L105 176 Q96 176 96 168 L96 110 Z" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="2.5"/>
+                            <path d="M98 135 L142 135 L142 168 Q142 174 135 174 L105 174 Q98 174 98 168 Z" fill="#FDE047"/>
+                            <path d="M107 75 Q95 55 114 48 Q132 45 137 62 Q140 72 132 75 Z" fill="#FB7185" stroke="#E11D48" stroke-width="2"/>
+                            <path d="M228 75 L252 75 L264 110 L264 168 Q264 176 255 176 L225 176 Q216 176 216 168 L216 110 Z" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="2.5"/>
+                            <path d="M218 135 L262 135 L262 168 Q262 174 255 174 L225 174 Q218 174 218 168 Z" fill="#BAE6FD"/>
+                            <path d="M227 75 Q215 55 234 48 Q252 45 257 62 Q260 72 252 75 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+                            <path d="M16 55 Q64 53 102 64" stroke="#FDBA74" stroke-width="18" stroke-linecap="round" fill="none"/>
+                            <path d="M344 55 Q296 53 258 64" stroke="#FDBA74" stroke-width="18" stroke-linecap="round" fill="none"/>
+                        </g>
+                    </svg>`;
+                case "101-4":
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="url(#warmWall)"/>
+                        <circle cx="115" cy="52" r="85" fill="url(#windowSunlight)"/>
+                        <rect x="0" y="160" width="360" height="60" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <ellipse cx="115" cy="48" rx="35" ry="39" fill="#FB7185" stroke="#E11D48" stroke-width="2.5"/>
+                            <ellipse cx="102" cy="35" rx="8" ry="13" fill="#FDA4AF" opacity="0.75" transform="rotate(-20 102 35)"/>
+                            <path d="M103 88 L127 88 L139 120 L139 174 Q139 182 130 182 L100 182 Q91 182 91 174 L91 120 Z" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="2.5"/>
+                            <path d="M93 128 Q115 116 137 128 L137 174 Q137 180 130 180 L100 180 Q93 180 93 174 Z" fill="#FEF08A"/>
+                            <circle cx="106" cy="152" r="4" fill="#FFF"/><circle cx="122" cy="160" r="5" fill="#FFF"/><circle cx="114" cy="140" r="3.5" fill="#FFF"/>
+                            <path d="M80 48 Q115 64 150 48" stroke="#FACC15" stroke-width="4.5" stroke-dasharray="6 3" fill="none"/>
+                            <path d="M232 94 Q222 76 239 70 Q256 67 261 82 Q264 91 256 94 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+                            <path d="M233 94 L257 94 L269 124 L269 174 Q269 182 260 182 L230 182 Q221 182 221 174 L221 124 Z" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="2.5"/>
+                            <path d="M223 145 L267 145 L267 174 Q267 180 260 180 L230 180 Q223 180 223 174 Z" fill="#BAE6FD"/>
+                        </g>
+                    </svg>`;
+
+                // ---------- 3. SINIF DENEY 102: KÜF / BÜYÜME KUTUSU ----------
+                case "102-1":
+                case "102-2":
+                case "102-3":
+                case "102-4": {
+                    const isStep4 = stepNum === 4;
+                    const hasLid = stepNum >= 3;
+                    const hasDrops = stepNum === 2;
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum % 2 === 0 ? 'url(#skyWall)' : 'url(#warmWall)'}"/>
+                        <rect x="0" y="152" width="360" height="68" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <!-- Sol Kap: Nemli -->
+                            <rect x="38" y="88" width="124" height="86" rx="14" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="3"/>
+                            ${hasLid ? `<rect x="33" y="78" width="134" height="14" rx="6" fill="#0284C7"/>` : ''}
+                            <path d="M66 120 Q100 98 134 120 L130 160 L70 160 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5"/>
+                            ${isStep4 ? `<circle cx="84" cy="128" r="12" fill="#16A34A"/><circle cx="110" cy="136" r="14" fill="#15803D"/><circle cx="96" cy="148" r="10" fill="#4D7C0F"/>` : ''}
+                            <rect x="58" y="150" width="84" height="18" rx="5" fill="#0284C7"/>
+                            <text x="100" y="162" text-anchor="middle" fill="white" font-size="10" font-weight="900">1. KAP: NEMLİ</text>
+                            ${hasDrops ? `<path d="M100 28 L100 62" stroke="#38BDF8" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="76" r="5" fill="#0EA5E9"/><circle cx="100" cy="95" r="4.5" fill="#0EA5E9"/>` : ''}
+                            <!-- Sağ Kap: Kuru -->
+                            <rect x="198" y="88" width="124" height="86" rx="14" fill="url(#realisticGlass)" stroke="#64748B" stroke-width="3"/>
+                            ${hasLid ? `<rect x="193" y="78" width="134" height="14" rx="6" fill="#64748B"/>` : ''}
+                            <path d="M226 120 Q260 98 294 120 L290 160 L230 160 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+                            <rect x="218" y="150" width="84" height="18" rx="5" fill="#64748B"/>
+                            <text x="260" y="162" text-anchor="middle" fill="white" font-size="10" font-weight="900">2. KAP: KURU</text>
+                            ${isStep4 ? `<circle cx="152" cy="82" r="24" fill="#E0F2FE" fill-opacity="0.65" stroke="#0EA5E9" stroke-width="4.5"/><line x1="169" y1="99" x2="190" y2="120" stroke="#B45309" stroke-width="6.5" stroke-linecap="round"/>` : ''}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 3. SINIF DENEY 103: KAVANOZDA YAĞMUR ORMANI ----------
+                case "103-1":
+                case "103-2":
+                case "103-3":
+                case "103-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum === 4 ? 'url(#skyWall)' : 'url(#mintWall)'}"/>
+                        <circle cx="65" cy="42" r="75" fill="url(#windowSunlight)"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <rect x="120" y="48" width="120" height="134" rx="26" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="3"/>
+                            ${stepNum === 4 ? `<rect x="140" y="34" width="80" height="16" rx="6" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>` : ''}
+                            <!-- Çakıl Katmanı -->
+                            <path d="M122 152 L238 152 L238 164 Q238 180 220 180 L140 180 Q122 180 122 164 Z" fill="#94A3B8"/>
+                            <circle cx="145" cy="166" r="8" fill="#64748B"/><circle cx="174" cy="170" r="9" fill="#475569"/><circle cx="206" cy="165" r="8" fill="#64748B"/>
+                            <!-- Toprak Katmanı -->
+                            ${stepNum >= 2 ? `<rect x="122" y="122" width="116" height="32" fill="#78350F"/>` : ''}
+                            <!-- Canlı Yosun ve Minik Dallar -->
+                            ${stepNum >= 3 ? `<path d="M132 122 Q152 90 174 122 Q192 84 212 122 Q225 98 232 122 Z" fill="#22C55E"/><path d="M170 120 L156 92 M164 106 L176 96" stroke="#92400E" stroke-width="4" stroke-linecap="round"/>` : ''}
+                            <!-- Yağmur Damlaları ve Büyüteç -->
+                            ${stepNum === 4 ? `<circle cx="152" cy="64" r="4" fill="#0284C7"/><circle cx="180" cy="60" r="4.5" fill="#0284C7"/><circle cx="208" cy="65" r="4" fill="#0284C7"/><circle cx="238" cy="92" r="26" fill="#E0F2FE" fill-opacity="0.65" stroke="#0284C7" stroke-width="4.5"/><line x1="257" y1="111" x2="285" y2="138" stroke="#B45309" stroke-width="7" stroke-linecap="round"/>` : `<path d="M24 38 Q88 42 152 56" stroke="#FDBA74" stroke-width="19" stroke-linecap="round" fill="none"/>`}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 3. SINIF DENEY 104: PAMUK İPİYLE SU TAŞIYAN BİTKİ ----------
+                case "104-1":
+                case "104-2":
+                case "104-3":
+                case "104-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum === 4 ? 'url(#skyWall)' : 'url(#warmWall)'}"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <rect x="132" y="110" width="96" height="72" rx="14" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="3"/>
+                            <rect x="135" y="${stepNum === 4 ? '146' : '134'}" width="90" height="${stepNum === 4 ? '33' : '45'}" rx="10" fill="#38BDF8"/>
+                            ${stepNum >= 2 ? `<path d="M122 68 L238 68 L222 116 L138 116 Z" fill="${stepNum >= 3 ? '#78350F' : 'url(#realisticGlass)'}" stroke="#0284C7" stroke-width="2.5"/>` : ''}
+                            ${stepNum >= 2 ? `<path d="M180 ${stepNum >= 3 ? '88' : '42'} L180 170" stroke="${stepNum === 4 ? '#7DD3FC' : '#FEF3C7'}" stroke-width="8.5" stroke-linecap="round"/>` : ''}
+                            ${stepNum === 4 ? `<path d="M180 68 L180 22" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/><path d="M180 48 Q148 30 142 48 Q160 58 180 48" fill="#22C55E"/><path d="M180 38 Q212 20 218 38 Q200 48 180 38" fill="#22C55E"/>` : `<path d="M32 36 Q96 38 158 52" stroke="#FDBA74" stroke-width="18" stroke-linecap="round" fill="none"/>`}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 3. SINIF DENEY 105: KARIŞIM AYIRMA HATTI ----------
+                case "105-1":
+                case "105-2":
+                case "105-3":
+                case "105-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum === 4 ? 'url(#mintWall)' : 'url(#warmWall)'}"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            ${stepNum < 4 ? `
+                                <rect x="28" y="110" width="46" height="48" rx="5" fill="#3B82F6"/>
+                                <line x1="50" y1="106" x2="312" y2="152" stroke="#D97706" stroke-width="11" stroke-linecap="round"/>
+                                <rect x="112" y="90" width="42" height="19" rx="5" fill="#EF4444"/>
+                                <text x="133" y="103" text-anchor="middle" fill="white" font-size="8.5" font-weight="900">MIKNATIS</text>
+                                ${stepNum >= 2 ? `<line x1="178" y1="128" x2="226" y2="137" stroke="#38BDF8" stroke-width="10" stroke-dasharray="4 3"/>` : ''}
+                                ${stepNum >= 2 ? `<rect x="108" y="164" width="48" height="32" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="2"/><rect x="178" y="164" width="48" height="32" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><rect x="284" y="164" width="48" height="32" rx="6" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>` : ''}
+                                ${stepNum === 3 ? `<circle cx="198" cy="150" r="3" fill="#D97706"/><circle cx="295" cy="154" r="4.5" fill="#EA580C"/><path d="M15 34 Q46 44 65 68" stroke="#FDBA74" stroke-width="17" stroke-linecap="round" fill="none"/>` : ''}
+                            ` : `
+                                <rect x="120" y="136" width="120" height="40" rx="10" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+                                <rect x="152" y="146" width="56" height="20" rx="5" fill="#0F172A"/>
+                                <text x="180" y="160" text-anchor="middle" fill="#34D399" font-size="11" font-weight="900">120 g</text>
+                                <path d="M132 94 L228 94 L214 134 L146 134 Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>
+                                <path d="M140 132 Q180 108 220 132 Z" fill="#FBBF24"/>
+                            `}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 3. SINIF DENEY 106: BİLYE PİSTİ VE FREN SİSTEMİ ----------
+                case "106-1":
+                case "106-2":
+                case "106-3":
+                case "106-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum % 2 === 0 ? 'url(#warmWall)' : 'url(#skyWall)'}"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            ${stepNum < 4 ? `
+                                <rect x="24" y="114" width="48" height="44" rx="5" fill="#6366F1"/>
+                                <path d="M44 112 L134 162 L326 162" stroke="#D97706" stroke-width="11" fill="none" stroke-linecap="round"/>
+                                <rect x="272" y="150" width="12" height="24" rx="3" fill="#EF4444"/>
+                                <text x="278" y="140" text-anchor="middle" fill="#DC2626" font-size="10" font-weight="900">HEDEF</text>
+                                ${stepNum >= 2 ? `<rect x="172" y="149" width="96" height="12" rx="5" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/><circle cx="246" cy="139" r="10.5" fill="#EC4899" stroke="#9D174D" stroke-width="2"/>` : ''}
+                                ${stepNum === 3 ? `<rect x="148" y="176" width="155" height="20" rx="4" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>` : ''}
+                            ` : `
+                                <rect x="95" y="148" width="76" height="14" rx="4" fill="#4F46E5"/>
+                                <rect x="128" y="34" width="10" height="116" rx="4" fill="#4F46E5"/>
+                                <rect x="128" y="34" width="110" height="10" rx="4" fill="#4F46E5"/>
+                                <line x1="225" y1="44" x2="258" y2="118" stroke="#0EA5E9" stroke-width="3.5"/>
+                                <rect x="246" y="114" width="24" height="18" rx="5" fill="#F43F5E" transform="rotate(-22 258 123)"/>
+                                <path d="M192 122 Q225 136 258 122" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+                            `}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 3. SINIF DENEY 107: EROZYON ÖNLEYİCİ BİTKİ ÖRTÜSÜ ----------
+                case "107-1":
+                case "107-2":
+                case "107-3":
+                case "107-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum === 4 ? 'url(#mintWall)' : 'url(#warmWall)'}"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            ${stepNum < 4 ? `
+                                <rect x="36" y="128" width="52" height="30" rx="4" fill="#0EA5E9"/>
+                                <rect x="196" y="128" width="52" height="30" rx="4" fill="#0EA5E9"/>
+                                <g transform="rotate(16 55 110)">
+                                    <rect x="42" y="96" width="112" height="36" rx="10" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="2.5"/>
+                                    ${stepNum >= 2 ? `<rect x="45" y="110" width="106" height="20" rx="6" fill="#78350F"/>` : ''}
+                                </g>
+                                <g transform="rotate(16 215 110)">
+                                    <rect x="202" y="96" width="112" height="36" rx="10" fill="url(#realisticGlass)" stroke="#16A34A" stroke-width="2.5"/>
+                                    ${stepNum >= 2 ? `<rect x="205" y="112" width="106" height="18" rx="6" fill="#78350F"/><rect x="205" y="99" width="106" height="15" rx="5" fill="#22C55E"/>` : ''}
+                                </g>
+                                ${stepNum === 3 ? `<path d="M62 42 L62 84 M218 42 L218 84" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/><rect x="134" y="144" width="36" height="42" rx="6" fill="white" stroke="#64748B" stroke-width="2"/><rect x="136" y="160" width="32" height="24" rx="4" fill="#92400E"/><rect x="290" y="144" width="36" height="42" rx="6" fill="white" stroke="#64748B" stroke-width="2"/><rect x="292" y="160" width="32" height="24" rx="4" fill="#7DD3FC"/>` : ''}
+                            ` : `
+                                <rect x="74" y="74" width="78" height="106" rx="12" fill="url(#realisticGlass)" stroke="#64748B" stroke-width="3"/>
+                                <rect x="77" y="106" width="72" height="71" rx="8" fill="#78350F" opacity="0.92"/>
+                                <text x="113" y="146" text-anchor="middle" fill="white" font-size="11" font-weight="900">ÇAMURLU</text>
+                                <rect x="208" y="74" width="78" height="106" rx="12" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="3"/>
+                                <rect x="211" y="106" width="72" height="71" rx="8" fill="#38BDF8" opacity="0.85"/>
+                                <text x="247" y="146" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="900">BERRAK</text>
+                                <text x="275" y="68" font-size="22">✨</text>
+                            `}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 4. SINIF DENEY 201: ALÇI VE DENİZ KABUĞU İLE FOSİL ----------
+                case "201-1":
+                case "201-2":
+                case "201-3":
+                case "201-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum % 2 === 0 ? 'url(#skyWall)' : 'url(#warmWall)'}"/>
+                        <rect x="0" y="156" width="360" height="64" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <!-- Karton Kalıp -->
+                            <ellipse cx="180" cy="148" rx="92" ry="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+                            <ellipse cx="180" cy="144" rx="76" ry="26" fill="${stepNum === 3 ? '#E2E8F0' : (stepNum === 4 ? '#CBD5E1' : '#92400E')}"/>
+                            ${stepNum >= 2 ? `
+                                <!-- Deniz Kabuğu Kabartması -->
+                                <path d="M148 144 Q164 124 180 144 Q164 162 148 144 Z" fill="${stepNum === 4 ? '#F8FAFC' : '#FDE68A'}" stroke="#D97706" stroke-width="2"/>
+                                <path d="M192 142 Q212 128 222 146 Q204 158 192 142 Z" fill="${stepNum === 4 ? '#F8FAFC' : '#4ADE80'}" stroke="#16A34A" stroke-width="2"/>
+                            ` : ''}
+                            ${stepNum === 4 ? `<circle cx="215" cy="96" r="26" fill="#E0F2FE" fill-opacity="0.65" stroke="#0284C7" stroke-width="4.5"/><line x1="234" y1="115" x2="262" y2="142" stroke="#B45309" stroke-width="7" stroke-linecap="round"/>` : `<path d="M28 40 Q92 45 152 68" stroke="#FDBA74" stroke-width="19" stroke-linecap="round" fill="none"/>`}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 4. SINIF DENEY 202: YAĞ VE NİŞASTA DEDEKTİFİ ----------
+                case "202-1":
+                case "202-2":
+                case "202-3":
+                case "202-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum === 4 ? 'url(#mintWall)' : 'url(#warmWall)'}"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            ${stepNum < 4 ? `
+                                <rect x="75" y="42" width="210" height="136" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+                                <line x1="180" y1="42" x2="180" y2="178" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 4"/>
+                                <line x1="75" y1="110" x2="285" y2="110" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 4"/>
+                                <text x="126" y="64" text-anchor="middle" fill="#475569" font-size="11" font-weight="900">CEVİZ</text>
+                                <text x="232" y="64" text-anchor="middle" fill="#475569" font-size="11" font-weight="900">SIVI YAĞ</text>
+                                ${stepNum >= 2 ? `<circle cx="126" cy="86" r="14" fill="#FEF08A" opacity="0.85"/><circle cx="232" cy="86" r="14" fill="#FEF08A" opacity="0.85"/>` : ''}
+                                <text x="126" y="132" text-anchor="middle" fill="#475569" font-size="11" font-weight="900">ELMA</text>
+                                <text x="232" y="132" text-anchor="middle" fill="#475569" font-size="11" font-weight="900">SU DAMLASI</text>
+                            ` : `
+                                <!-- Patates ve Ekmek Üzerinde Mor İyot Testi -->
+                                <ellipse cx="122" cy="136" rx="54" ry="34" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+                                <circle cx="122" cy="136" r="18" fill="#4C1D95"/>
+                                <rect x="204" y="106" width="88" height="62" rx="12" fill="#FBBF24" stroke="#B45309" stroke-width="3"/>
+                                <circle cx="248" cy="136" r="18" fill="#5B21B6"/>
+                                <path d="M180 34 L180 76" stroke="#92400E" stroke-width="9" stroke-linecap="round"/>
+                                <circle cx="180" cy="90" r="5" fill="#6D28D9"/>
+                            `}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 4. SINIF DENEY 203: MIKNATISIN ÇEKİM KUVVETİ ----------
+                case "203-1":
+                case "203-2":
+                case "203-3":
+                case "203-4": {
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${stepNum % 2 === 0 ? 'url(#skyWall)' : 'url(#warmWall)'}"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            ${stepNum === 4 ? `
+                                <!-- Su Bardağı Dışından Mıknatısla Ataş Kurtarma -->
+                                <rect x="132" y="62" width="96" height="118" rx="14" fill="url(#realisticGlass)" stroke="#0284C7" stroke-width="3"/>
+                                <rect x="135" y="92" width="90" height="85" rx="10" fill="#7DD3FC" opacity="0.7"/>
+                                <rect x="210" y="114" width="16" height="7" rx="3" fill="#334155"/>
+                                <rect x="234" y="102" width="54" height="24" rx="5" fill="#EF4444"/>
+                                <rect x="261" y="102" width="27" height="24" rx="5" fill="#2563EB"/>
+                            ` : `
+                                <!-- Çubuk Mıknatıs ve Çekilen Ataşlar -->
+                                <rect x="105" y="64" width="75" height="30" rx="6" fill="#EF4444"/>
+                                <text x="142" y="84" text-anchor="middle" fill="white" font-size="14" font-weight="900">N</text>
+                                <rect x="180" y="64" width="75" height="30" rx="6" fill="#2563EB"/>
+                                <text x="218" y="84" text-anchor="middle" fill="white" font-size="14" font-weight="900">S</text>
+                                <rect x="115" y="128" width="22" height="8" rx="4" fill="#475569" transform="rotate(-25 126 132)"/>
+                                <rect x="172" y="134" width="22" height="8" rx="4" fill="#475569"/>
+                                <rect x="226" y="126" width="22" height="8" rx="4" fill="#475569" transform="rotate(25 237 130)"/>
+                            `}
+                        </g>
+                    </svg>`;
+                }
+
+                // ---------- 4. SINIF DENEY 204: BASİT ELEKTRİK DEVRESİ ----------
+                case "204-1":
+                case "204-2":
+                case "204-3":
+                case "204-4": {
+                    const isLit = stepNum >= 3;
+                    return `<svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                        ${richDefs}
+                        <rect width="360" height="220" fill="${isLit ? 'url(#warmWall)' : 'url(#skyWall)'}"/>
+                        <rect x="0" y="158" width="360" height="62" fill="url(#woodDesk)"/>
+                        <g filter="url(#objShadow)">
+                            <!-- Devre Kabloları -->
+                            <path d="M95 135 L95 75 L165 75 M205 75 L268 75 L268 135 L195 135 M155 135 L95 135" stroke="#EF4444" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <!-- Kalem Pil -->
+                            <rect x="64" y="114" width="66" height="34" rx="6" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/>
+                            <rect x="108" y="114" width="22" height="34" rx="4" fill="#0F172A"/>
+                            <text x="86" y="136" text-anchor="middle" fill="white" font-size="13" font-weight="900">+</text>
+                            <!-- Anahtar -->
+                            <rect x="155" y="124" width="42" height="22" rx="5" fill="#334155"/>
+                            <line x1="162" y1="132" x2="190" y2="${isLit ? '132' : '114'}" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round"/>
+                            <!-- Ampul -->
+                            ${isLit ? `<circle cx="185" cy="54" r="36" fill="#FEF08A" opacity="0.85"/>` : ''}
+                            <circle cx="185" cy="54" r="18" fill="${isLit ? '#FACC15' : '#E2E8F0'}" stroke="#64748B" stroke-width="2.5"/>
+                            <rect x="175" y="70" width="20" height="14" rx="3" fill="#475569"/>
+                        </g>
+                    </svg>`;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 5. 1. SAYFA: GİRİŞ / KAPAK EKRANI (PDF SAYFA 1'E BİREBİR UYGUN)
+        // =========================================================================
+        function renderCoverPage() {
+            return `
+            <div class="night-sky-bg min-h-screen flex flex-col items-center justify-center px-4 py-6 sm:py-10 text-white fade-in relative overflow-hidden">
+                <!-- Üst Yıldız Parıltıları -->
+                <div class="w-full max-w-4xl mx-auto flex flex-col items-center text-center z-10">
+
+                    <!-- Ortada Yuvarlatılmış Çerçeveli Zengin Bilim Kaşifi İllüstrasyonu -->
+                    <div onclick="goToGradeSelect()"
+                        class="w-full max-w-3xl bg-gradient-to-b from-sky-300 via-amber-200 to-orange-300 p-2 sm:p-3 rounded-[2.25rem] shadow-[0_20px_50px_rgba(0,0,0,0.65)] border-4 border-sky-400/70 cursor-pointer transform hover:scale-[1.01] transition-transform">
+                        <div class="rounded-[1.75rem] overflow-hidden bg-slate-100 aspect-[16/9]">
+                            ${getCoverHeroIllustration()}
+                        </div>
+                    </div>
+
+                    <!-- Büyük, Kalın, Beyaz/Sarı Gölgeli Başlık -->
+                    <h1 class="mt-6 sm:mt-7 text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide text-white title-3d-shadow uppercase">
+                        BİLİM KAŞİFLERİ
+                    </h1>
+
+                    <!-- Alt Başlık -->
+                    <p class="mt-2 sm:mt-3 text-lg sm:text-2xl font-extrabold text-amber-200 drop-shadow-md">
+                        Merak et, keşfet, dene ve öğren!
+                    </p>
+
+                    <!-- Davetkâr Başlatma Butonu -->
+                    <button onclick="goToGradeSelect()"
+                        class="tactile-btn animate-float mt-6 sm:mt-8 bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xl sm:text-2xl px-9 py-4 rounded-full border-4 border-white shadow-[0_10px_25px_rgba(251,191,36,0.45)] flex items-center gap-3">
+                        <span>Keşfe Başla</span>
+                        <span class="text-2xl sm:text-3xl">🚀</span>
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 6. 2. SAYFA: SINIF SEÇİM EKRANI (PDF SAYFA 2'YE BİREBİR UYGUN)
+        // =========================================================================
+        function renderGradeSelectPage() {
+            return `
+            <div class="pastel-sky-bg min-h-screen flex flex-col justify-between px-4 py-6 sm:py-8 fade-in relative overflow-hidden">
+                <!-- Sol Üst Dönüş Butonu -->
+                <div class="max-w-5xl w-full mx-auto flex items-center justify-between">
+                    <button onclick="goToCover()"
+                        class="tactile-btn bg-white/90 hover:bg-white text-slate-700 font-black px-4 py-2.5 rounded-2xl text-sm border-2 border-sky-200 flex items-center gap-1.5">
+                        <span>←</span>
+                        <span>Kapak</span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-2 text-sky-700 font-extrabold text-sm bg-white/75 px-4 py-2 rounded-full border border-sky-200">
+                        <span>🔬</span>
+                        <span>İlkokul Fen Bilimleri Atölyesi</span>
+                    </div>
+                </div>
+
+                <!-- Orta Başlık & Yan Yana 3. Sınıf / 4. Sınıf Kartları -->
+                <div class="max-w-4xl w-full mx-auto my-auto py-6 text-center">
+                    <div class="inline-flex items-center gap-2 bg-white/80 text-sky-800 font-black text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-sky-200 mb-3 shadow-sm">
+                        <span>☁️</span><span>Bilim Yolculuğu Başlıyor</span><span>✨</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-slate-800 tracking-tight mb-2">
+                        Bilim Dünyasına Hoşgeldin !
+                    </h1>
+                    <p class="text-xl sm:text-3xl font-display font-semibold text-sky-700 mb-8 sm:mb-10">
+                        Hangi sınıftasın ?
+                    </p>
+
+                    <!-- Yan Yana İki Büyük Seçim Kartı -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 max-w-3xl mx-auto">
+                        <!-- SOL KART: 3. SINIF (Turuncu-Mercan Tonlarında) -->
+                        <div onclick="selectGrade(3)"
+                            class="grade-card cursor-pointer rounded-[2.25rem] bg-gradient-to-br from-orange-400 via-amber-500 to-rose-500 p-7 sm:p-9 text-white border-4 border-white flex flex-col items-center justify-between relative overflow-hidden group">
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white text-orange-500 flex items-center justify-center shadow-lg border-4 border-amber-200 group-hover:scale-110 transition-transform mb-4">
+                                <span class="font-display font-bold text-5xl sm:text-6xl leading-none">3</span>
+                            </div>
+                            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight drop-shadow-sm mb-3">
+                                3. Sınıf
+                            </h2>
+                            <div class="flex items-center justify-center gap-3 text-2xl sm:text-3xl bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-2xl border border-white/40 mb-4">
+                                <span title="Büyüteç">🔍</span>
+                                <span title="Yaprak">🌿</span>
+                                <span title="Deney Tüpü">🧪</span>
+                            </div>
+                            <span class="bg-white text-orange-600 font-black text-sm px-5 py-2 rounded-full shadow">
+                                7 Eğlenceli Deneye Git ➔
+                            </span>
+                        </div>
+
+                        <!-- SAĞ KART: 4. SINIF (Turkuaz-Mavi Tonlarında) -->
+                        <div onclick="selectGrade(4)"
+                            class="grade-card cursor-pointer rounded-[2.25rem] bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 p-7 sm:p-9 text-white border-4 border-white flex flex-col items-center justify-between relative overflow-hidden group">
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white text-sky-600 flex items-center justify-center shadow-lg border-4 border-sky-200 group-hover:scale-110 transition-transform mb-4">
+                                <span class="font-display font-bold text-5xl sm:text-6xl leading-none">4</span>
+                            </div>
+                            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight drop-shadow-sm mb-3">
+                                4. Sınıf
+                            </h2>
+                            <div class="flex items-center justify-center gap-3 text-2xl sm:text-3xl bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-2xl border border-white/40 mb-4">
+                                <span title="Mıknatıs">🧲</span>
+                                <span title="Dünya">🌍</span>
+                                <span title="Ampul">💡</span>
+                            </div>
+                            <span class="bg-white text-sky-600 font-black text-sm px-5 py-2 rounded-full shadow">
+                                4 Eğlenceli Deneye Git ➔
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alt Slogan Bandı -->
+                <div class="max-w-3xl w-full mx-auto text-center">
+                    <div class="bg-white/90 border-2 border-amber-300 rounded-full px-6 py-3 shadow-md inline-block">
+                        <p class="font-display font-bold text-slate-700 text-sm sm:text-lg">
+                            🌟 Her deney yeni bir keşif, her keşif yeni bir öğrenme! 🌟
+                        </p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 7. 3. SAYFA: 3. SINIF / 4. SINIF DENEYLER ANA SAYFASI
+        // =========================================================================
+        function renderGradeHomePage() {
+            const gradeExps = experimentsData.filter(e => e.grade === selectedGrade);
+            const units = ['Tümü', ...new Set(gradeExps.map(e => e.unit))];
+            const filteredExps = selectedUnit === 'Tümü'
+                ? gradeExps
+                : gradeExps.filter(e => e.unit === selectedUnit);
+
+            const completedInGrade = gradeExps.filter(e => userProgress.completedIds.includes(e.id)).length;
+            const headerGradient = selectedGrade === 3
+                ? 'from-amber-400 via-orange-400 to-rose-500'
+                : 'from-cyan-500 via-sky-500 to-blue-600';
+
+            return `
+            <div class="magazine-paper-bg min-h-screen flex flex-col">
+                <!-- Üst Dergi Navigasyon Barı -->
+                <header class="bg-gradient-to-r ${headerGradient} text-white shadow-lg sticky top-0 z-40 rounded-b-[2rem] border-b-4 border-black/10">
+                    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <button onclick="goToGradeSelect()" class="tactile-btn bg-white text-slate-800 hover:bg-amber-50 font-black px-4 py-2 rounded-2xl text-sm flex items-center gap-1.5 border-2 border-white">
+                                <span>←</span>
+                                <span>Sınıf Seç</span>
+                            </button>
+                            <div>
+                                <span class="bg-black/20 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                                    ${selectedGrade}. Sınıf Fen Bilimleri
+                                </span>
+                                <h1 class="text-lg sm:text-2xl font-bold tracking-tight drop-shadow-sm mt-0.5">
+                                    ${selectedGrade}. Sınıf Bilim Kaşifleri Atölyesi
+                                </h1>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="goToCover()" class="tactile-btn bg-white/20 hover:bg-white/30 text-white font-extrabold px-3.5 py-2 rounded-2xl text-xs sm:text-sm border border-white/40">
+                                🏠 Kapak
+                            </button>
+                            <div class="bg-yellow-300 text-slate-900 font-black px-3.5 py-2 rounded-2xl text-xs sm:text-sm shadow-sm flex items-center gap-1.5 border-2 border-amber-400">
+                                <span>🏅</span>
+                                <span>${completedInGrade} / ${gradeExps.length} Rozet</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Ana Deney Kartları Alanı -->
+                <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 fade-in">
+                    <!-- Karşılama Kartı -->
+                    <section class="bg-white rounded-[2rem] p-5 sm:p-7 shadow-md border-4 ${selectedGrade === 3 ? 'border-amber-300' : 'border-sky-300'} mb-6 flex flex-col md:flex-row items-center justify-between gap-5">
+                        <div>
+                            <span class="inline-block ${selectedGrade === 3 ? 'bg-orange-100 text-orange-800 border-orange-300' : 'bg-sky-100 text-sky-800 border-sky-300'} font-black text-xs px-3.5 py-1 rounded-full mb-2 border-2">
+                                📖 Bilim Çocuk Dergisi Formatında Resimli Deneyler
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1.5">
+                                ${selectedGrade}. Sınıf Deneylerini Keşfet ve Uygula!
+                            </h2>
+                            <p class="text-slate-600 font-bold text-sm sm:text-base">
+                                İstediğin deney kartına dokun; 4 adımlı resimli yapılış rehberini incele, malzemelerini hazırla ve soruları yanıtlayarak rozetini kazan!
+                            </p>
+                        </div>
+                        <div class="bg-amber-50 px-5 py-3.5 rounded-2xl border-2 border-amber-200 text-center shrink-0">
+                            <div class="text-3xl mb-1">${selectedGrade === 3 ? '🔬' : '🧲'}</div>
+                            <div class="text-xs font-black text-amber-800 uppercase">${selectedGrade}. Sınıf Özel</div>
+                            <div class="text-xl font-bold text-slate-800">${gradeExps.length} Resimli Deney</div>
+                        </div>
+                    </section>
+
+                    <!-- Ünite Filtre Butonları -->
+                    <section class="mb-6 flex flex-wrap items-center gap-2">
+                        ${units.map(unit => {
+                            const isSelected = selectedUnit === unit;
+                            return `
+                            <button onclick="filterUnit('${unit}')"
+                                class="tactile-btn px-4 py-2 rounded-2xl font-black text-xs sm:text-sm border-2 ${
+                                    isSelected
+                                    ? 'bg-teal-500 text-white border-teal-600'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:border-teal-300 hover:bg-teal-50'
+                                }">
+                                ${unit === 'Tümü' ? '🌈 ' : '🔖 '}${unit}
+                            </button>`;
+                        }).join('')}
+                    </section>
+
+                    <!-- Sıralı Deney Kartları -->
+                    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${filteredExps.map((exp, index) => {
+                            const isCompleted = userProgress.completedIds.includes(exp.id);
+                            const orderNumber = gradeExps.findIndex(item => item.id === exp.id) + 1;
+                            return `
+                            <article onclick="openExperiment(${exp.id})"
+                                class="experiment-card bg-white rounded-[2rem] border-2 border-amber-200 overflow-hidden flex flex-col cursor-pointer relative">
+
+                                ${isCompleted ? `
+                                    <div class="absolute top-3 right-3 z-10 bg-yellow-300 text-slate-900 text-xs font-black px-3 py-1 rounded-full shadow border border-amber-400 flex items-center gap-1">
+                                        <span>🏅</span><span>Rozet Kazanıldı</span>
+                                    </div>
+                                ` : ''}
+
+                                <div class="bg-gradient-to-br ${exp.coverGradient} p-4 text-white">
+                                    <div class="inline-block bg-black/25 backdrop-blur-sm text-white text-xs font-black px-3 py-1 rounded-full mb-2.5">
+                                        ${orderNumber}. Deney • ${exp.unit}
+                                    </div>
+                                    <div class="rounded-2xl overflow-hidden border-2 border-white/80 shadow-inner bg-white h-40">
+                                        ${getMagazineStepIllustration(exp.id, 4)}
+                                    </div>
+                                </div>
+
+                                <div class="p-5 flex-grow flex flex-col justify-between">
+                                    <div>
+                                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-1.5 leading-snug">
+                                            ${orderNumber}. ${exp.title}
+                                        </h3>
+                                        <p class="text-slate-600 text-sm font-bold mb-4">
+                                            “${exp.curiosityQuestion}”
+                                        </p>
+                                    </div>
+
+                                    <button class="tactile-btn w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-black py-3 px-4 rounded-2xl border-2 border-amber-500 flex items-center justify-center gap-2">
+                                        <span>Deney Sayfasını Aç</span>
+                                        <span>➔</span>
+                                    </button>
+                                </div>
+                            </article>`;
+                        }).join('')}
+                    </section>
+                </main>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 8. 4. SAYFA: DENEY DETAY SAYFASI (4 ADIMLI RESİMLİ DERGİ + MALZEME + SORULAR)
+        // =========================================================================
+        function renderDetailPage() {
+            const exp = experimentsData.find(e => e.id === currentExpId);
+            if (!exp) return renderGradeHomePage();
+
+            const gradeExps = experimentsData.filter(e => e.grade === exp.grade);
+            const currentIndex = gradeExps.findIndex(e => e.id === exp.id);
+            const prevExp = currentIndex > 0 ? gradeExps[currentIndex - 1] : null;
+            const nextExp = currentIndex < gradeExps.length - 1 ? gradeExps[currentIndex + 1] : null;
+            const isCompleted = userProgress.completedIds.includes(exp.id);
+
+            const doneStepsCount = exp.steps.filter((_, idx) => !!userProgress.completedSteps[`${exp.id}-${idx}`]).length;
+            const checkedMatsCount = exp.materials.filter((_, idx) => !!userProgress.checkedMaterials[`${exp.id}-${idx}`]).length;
+
+            const selectedObs = userProgress.obsAnswers[exp.id];
+            const selectedInf = userProgress.infAnswers[exp.id];
+
+            const stepColors = [
+                { badge: 'bg-rose-500', border: 'border-rose-200', bg: 'bg-rose-50/40' },
+                { badge: 'bg-amber-500', border: 'border-amber-200', bg: 'bg-amber-50/40' },
+                { badge: 'bg-teal-500', border: 'border-teal-200', bg: 'bg-teal-50/40' },
+                { badge: 'bg-sky-500', border: 'border-sky-200', bg: 'bg-sky-50/40' }
+            ];
+
+            return `
+            <div class="magazine-paper-bg min-h-screen flex flex-col">
+                <!-- Üst Gezinti Çubuğu -->
+                <header class="bg-gradient-to-r ${exp.coverGradient} text-white shadow-lg sticky top-0 z-40 rounded-b-[2rem] border-b-4 border-black/10">
+                    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="selectGrade(${exp.grade})" class="tactile-btn bg-white text-slate-900 hover:bg-amber-50 font-black px-4 py-2.5 rounded-2xl text-sm flex items-center gap-2 border-2 border-white">
+                            <span>←</span>
+                            <span>Deney Listesine Dön</span>
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            ${prevExp ? `
+                                <button onclick="openExperiment(${prevExp.id})" class="tactile-btn bg-white/20 hover:bg-white/30 text-white font-extrabold px-3.5 py-2 rounded-xl text-sm border border-white/40">
+                                    ◀ Önceki
+                                </button>
+                            ` : ''}
+                            ${nextExp ? `
+                                <button onclick="openExperiment(${nextExp.id})" class="tactile-btn bg-white text-slate-900 hover:bg-amber-50 font-black px-3.5 py-2 rounded-xl text-sm">
+                                    Sonraki ▶
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </header>
+
+                <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-7 fade-in">
+                    <!-- Başlık & Merak Sorusu Bannerı + Sağ Üst Keşif Köşesi (Şarkı, Mini Belgesel & QR) -->
+                    <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border-4 border-amber-300">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            <!-- Sol Taraf: Başlık, Ünite Rozeti ve Merak Sorusu -->
+                            <div class="lg:col-span-7 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                                        <span class="px-3.5 py-1 rounded-full text-xs font-black border-2 ${exp.badgeStyle}">
+                                            📚 ${exp.grade}. Sınıf • ${exp.unit} (${exp.unitCode})
+                                        </span>
+                                        ${isCompleted ? `<span class="bg-yellow-300 text-slate-900 px-3.5 py-1 rounded-full text-xs font-black border border-amber-400">🏅 Bilim Kaşifi Rozeti Kazanıldı!</span>` : ''}
+                                    </div>
+
+                                    <h1 class="text-2xl sm:text-4xl font-bold text-slate-800 mb-1.5 leading-tight">${exp.title}</h1>
+                                    <p class="text-slate-500 font-extrabold text-base sm:text-lg mb-5">${exp.subtitle}</p>
+                                </div>
+
+                                <div class="bg-gradient-to-r from-yellow-100 via-amber-100 to-orange-100 border-l-8 border-orange-400 p-4 sm:p-5 rounded-2xl flex items-start gap-3.5">
+                                    <span class="text-3xl shrink-0">🤔</span>
+                                    <div>
+                                        <div class="text-xs font-black text-orange-800 uppercase tracking-wider mb-1">Merak Sorusu (Tahminini Yap!)</div>
+                                        <p class="text-slate-800 font-extrabold text-base sm:text-lg leading-snug">${exp.curiosityQuestion}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sağ Üst Dergi Köşesi: Keşif Köşesi (Şarkı & Mini Belgesel + Gerçek QR) -->
+                            ${exp.mediaCorner ? `
+                            <aside class="lg:col-span-5 bg-gradient-to-br from-sky-50 via-indigo-50 to-purple-50 rounded-3xl p-4 sm:p-5 border-2 border-sky-300 shadow-sm relative">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="bg-indigo-600 text-white font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
+                                        <span>🎬</span>
+                                        <span>Keşif Köşesi: Şarkı &amp; Mini Belgesel</span>
+                                    </span>
+                                    <button onclick="toggleExperimentMelody(${exp.id}, ${exp.mediaCorner.melodyTempo || 120})"
+                                        class="tactile-btn px-3 py-1.5 rounded-full font-black text-xs flex items-center gap-1 border-2 ${
+                                            isMelodyPlaying && playingExpId === exp.id
+                                            ? 'bg-rose-500 text-white border-rose-600 animate-pulse'
+                                            : 'bg-amber-300 hover:bg-amber-400 text-slate-900 border-amber-400'
+                                        }"
+                                        title="Deney yaparken arka planda neşeli bilim melodisi çal">
+                                        <span>${isMelodyPlaying && playingExpId === exp.id ? '⏹ Durdur' : '🎶 Deney Yaparken Çal'}</span>
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-3.5">
+                                    <!-- Gerçek Okutulabilir QR Kod Kutusu -->
+                                    <div class="bg-white p-2.5 rounded-2xl border-2 border-sky-200 shadow-sm flex flex-col items-center shrink-0">
+                                        <canvas id="discoveryQrCanvas" data-url="${exp.mediaCorner.docUrl}" width="108" height="108" class="rounded-lg"></canvas>
+                                        <span class="mt-1.5 text-[11px] font-black text-sky-800 bg-sky-100 px-2.5 py-0.5 rounded-full">
+                                            📱 Telefonla Okut!
+                                        </span>
+                                    </div>
+
+                                    <!-- Doğrudan Tıklanabilir Belgesel ve Çocuk Şarkısı Linkleri -->
+                                    <div class="w-full space-y-2.5">
+                                        <a href="${exp.mediaCorner.docUrl}" target="_blank" rel="noopener noreferrer"
+                                            class="tactile-btn block w-full bg-white hover:bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 transition-colors group">
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-xl shrink-0">📺</span>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="text-[10px] font-black text-sky-700 uppercase">Eğitici Bilim Videosu / Mini Belgesel İzle</div>
+                                                    <div class="text-xs font-extrabold text-slate-800 truncate group-hover:text-sky-700">${exp.mediaCorner.docTitle}</div>
+                                                </div>
+                                                <span class="text-sky-600 font-black text-xs shrink-0">↗</span>
+                                            </div>
+                                        </a>
+
+                                        <a href="${exp.mediaCorner.songUrl}" target="_blank" rel="noopener noreferrer"
+                                            class="tactile-btn block w-full bg-white hover:bg-pink-50 border-2 border-pink-300 rounded-2xl p-2.5 transition-colors group">
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-xl shrink-0">🎵</span>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="text-[10px] font-black text-pink-700 uppercase">Deneyle İlgili Çocuk Şarkısı Dinle</div>
+                                                    <div class="text-xs font-extrabold text-slate-800 truncate group-hover:text-pink-700">${exp.mediaCorner.songTitle}</div>
+                                                </div>
+                                                <span class="text-pink-600 font-black text-xs shrink-0">↗</span>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </aside>
+                            ` : ''}
+                        </div>
+                    </section>
+
+                    <!-- 2x2 RESİMLİ DERGİ YAPILIŞ KARELERİ -->
+                    <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border-4 border-teal-200">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-3xl">🎨</span>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Adım Adım Resimli Yapılış</h2>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-500">Dergi karelerini sırayla incele, kendi ellerinle uygula ve tamamladığın adımları işaretle!</p>
+                                </div>
+                            </div>
+                            <span class="text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full ${doneStepsCount === exp.steps.length ? 'bg-emerald-500 text-white' : 'bg-teal-100 text-teal-900'}">
+                                ${doneStepsCount} / ${exp.steps.length} Adım Tamamlandı
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            ${exp.steps.map((step, idx) => {
+                                const isDone = !!userProgress.completedSteps[`${exp.id}-${idx}`];
+                                const theme = stepColors[idx % stepColors.length];
+                                return `
+                                <article class="magazine-panel rounded-3xl border-2 ${isDone ? 'border-emerald-400 bg-emerald-50/40' : `${theme.border} ${theme.bg}`} overflow-hidden flex flex-col justify-between">
+                                    <div>
+                                        <div class="relative h-52 sm:h-56 w-full overflow-hidden border-b-2 ${isDone ? 'border-emerald-300' : theme.border} bg-amber-50">
+                                            ${getMagazineStepIllustration(exp.id, step.stepNum)}
+                                            <div class="absolute top-3 left-3 ${isDone ? 'bg-emerald-500' : theme.badge} text-white font-display font-bold text-sm px-3.5 py-1 rounded-full shadow-md border-2 border-white">
+                                                ${step.stepNum}. ADIM
+                                            </div>
+                                            ${isDone ? `
+                                                <div class="absolute top-3 right-3 bg-white text-emerald-700 font-black text-xs px-3 py-1 rounded-full shadow-md border border-emerald-300">
+                                                    ✓ Yapıldı
+                                                </div>
+                                            ` : ''}
+                                        </div>
+
+                                        <div class="p-5">
+                                            <h3 class="text-lg font-bold text-slate-800 mb-1.5">${step.title}</h3>
+                                            <p class="text-slate-700 font-bold text-sm sm:text-base leading-relaxed">${step.desc}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="px-5 pb-5">
+                                        <button onclick="toggleStep(${exp.id}, ${idx})"
+                                            class="tactile-btn w-full py-3 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 border-2 ${
+                                                isDone
+                                                ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600'
+                                                : 'bg-white hover:bg-amber-50 text-slate-800 border-slate-300'
+                                            }">
+                                            <span>${isDone ? 'Bu Adımı Yaptım ✓' : 'Bu Adımı Yaptım Olarak İşaretle'}</span>
+                                        </button>
+                                    </div>
+                                </article>`;
+                            }).join('')}
+                        </div>
+                    </section>
+
+                    <!-- İŞARETLENEBİLİR MALZEMELER LİSTESİ & EL BECERİSİ / GÜVENLİK -->
+                    <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border-4 border-emerald-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-3xl">🧺</span>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Gerekli Malzemeler</h2>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-500">Hazırladığın her malzemenin kutucuğuna dokunarak işaret koy!</p>
+                                </div>
+                            </div>
+                            <span class="text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full ${checkedMatsCount === exp.materials.length ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-900'}">
+                                ${checkedMatsCount} / ${exp.materials.length} Malzeme Hazır
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                            ${exp.materials.map((mat, idx) => {
+                                const isChecked = !!userProgress.checkedMaterials[`${exp.id}-${idx}`];
+                                return `
+                                <div onclick="toggleMaterial(${exp.id}, ${idx})"
+                                    class="tactile-btn p-3.5 rounded-2xl border-2 cursor-pointer flex items-center gap-3 select-none ${
+                                        isChecked
+                                        ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                                        : 'bg-slate-50 hover:bg-amber-50/60 border-slate-200 text-slate-800'
+                                    }">
+                                    <div class="w-7 h-7 rounded-xl flex items-center justify-center font-black text-base shrink-0 ${
+                                        isChecked ? 'bg-emerald-500 text-white' : 'bg-white border-2 border-slate-300'
+                                    }">
+                                        ${isChecked ? '✓' : ''}
+                                    </div>
+                                    <span class="text-2xl shrink-0">${mat.icon}</span>
+                                    <span class="font-extrabold text-sm sm:text-base ${isChecked ? 'line-through opacity-75' : ''}">${mat.name}</span>
+                                </div>`;
+                            }).join('')}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex items-start gap-3">
+                                <span class="text-2xl shrink-0">✋</span>
+                                <div>
+                                    <div class="text-xs font-black text-amber-800 uppercase mb-0.5">El Becerisi Hedefi</div>
+                                    <p class="text-sm font-bold text-amber-950">${exp.handSkill}</p>
+                                </div>
+                            </div>
+                            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 flex items-start gap-3">
+                                <span class="text-2xl shrink-0">🦺</span>
+                                <div>
+                                    <div class="text-xs font-black text-rose-700 uppercase mb-0.5">Güvenlik &amp; Hijyen İpucu</div>
+                                    <p class="text-sm font-bold text-rose-950">${exp.safetyNote}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- GÖZLEM KAYDI & BİLİMSEL ÇIKARIM ATÖLYESİ -->
+                    <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border-4 border-purple-200 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-purple-100 pb-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl">🧠</span>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-bold text-purple-950">Gözlem Kaydı ve Bilimsel Çıkarım Atölyesi</h2>
+                                    <p class="text-xs sm:text-sm font-bold text-purple-700">Deneyini ellerinle tamamladıktan sonra soruları yanıtla ve Bilim Kaşifi Rozeti kazan!</p>
+                                </div>
+                            </div>
+                            ${isCompleted ? `
+                                <div class="bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-900 font-black text-xs sm:text-sm px-4 py-2 rounded-2xl shadow border-2 border-amber-500 flex items-center gap-1.5">
+                                    <span>🏅</span><span>BİLİM KAŞİFİ ROZETİ KAZANILDI!</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Soru 1: Gözlem -->
+                        <div class="bg-purple-50/70 p-5 rounded-3xl border-2 border-purple-100">
+                            <p class="text-slate-900 font-black text-base sm:text-lg mb-3.5">${exp.observationQ.question}</p>
+                            <div class="space-y-2.5">
+                                ${exp.observationQ.options.map((opt, oIdx) => {
+                                    const isChosen = selectedObs === oIdx;
+                                    let style = "bg-white hover:bg-purple-50 border-slate-200 text-slate-800";
+                                    if (isChosen) {
+                                        style = opt.correct
+                                            ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                            : "bg-rose-100 border-rose-500 text-rose-950";
+                                    }
+                                    return `
+                                    <button onclick="answerObservation(${exp.id}, ${oIdx}, ${opt.correct})"
+                                        class="tactile-btn w-full text-left p-4 rounded-2xl border-2 font-extrabold text-sm sm:text-base flex items-center justify-between gap-3 ${style}">
+                                        <span>${opt.text}</span>
+                                        <span class="shrink-0 text-xs font-black px-3 py-1 rounded-xl ${isChosen ? (opt.correct ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-100 text-slate-600'}">
+                                            ${isChosen ? (opt.correct ? 'Doğru Gözlem ✓' : 'Tekrar Bak ✗') : 'Seç'}
+                                        </span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                            ${selectedObs !== undefined && exp.observationQ.options[selectedObs]?.correct ? `
+                                <div class="mt-3.5 bg-emerald-100 border-2 border-emerald-400 text-emerald-950 p-3.5 rounded-2xl font-extrabold text-sm flex items-center gap-2.5">
+                                    <span class="text-xl">🔍</span>
+                                    <span>${exp.observationQ.feedback}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Soru 2: Bilimsel Çıkarım -->
+                        <div class="bg-sky-50/70 p-5 rounded-3xl border-2 border-sky-100">
+                            <p class="text-slate-900 font-black text-base sm:text-lg mb-3.5">${exp.inferenceQ.question}</p>
+                            <div class="space-y-2.5">
+                                ${exp.inferenceQ.options.map((opt, oIdx) => {
+                                    const isChosen = selectedInf === oIdx;
+                                    let style = "bg-white hover:bg-sky-50 border-slate-200 text-slate-800";
+                                    if (isChosen) {
+                                        style = opt.correct
+                                            ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                            : "bg-rose-100 border-rose-500 text-rose-950";
+                                    }
+                                    return `
+                                    <button onclick="answerInference(${exp.id}, ${oIdx}, ${opt.correct})"
+                                        class="tactile-btn w-full text-left p-4 rounded-2xl border-2 font-extrabold text-sm sm:text-base flex items-center justify-between gap-3 ${style}">
+                                        <span>${opt.text}</span>
+                                        <span class="shrink-0 text-xs font-black px-3 py-1 rounded-xl ${isChosen ? (opt.correct ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-100 text-slate-600'}">
+                                            ${isChosen ? (opt.correct ? 'Harika Çıkarım ✓' : 'Tekrar Düşün ✗') : 'Seç'}
+                                        </span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                            ${selectedInf !== undefined && exp.inferenceQ.options[selectedInf]?.correct ? `
+                                <div class="mt-3.5 bg-emerald-100 border-2 border-emerald-400 text-emerald-950 p-3.5 rounded-2xl font-extrabold text-sm flex items-center gap-2.5">
+                                    <span class="text-xl">🏅</span>
+                                    <span>${exp.inferenceQ.feedback}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Bilim Kaşifi Sırrı -->
+                        <div class="bg-gradient-to-r from-teal-50 to-emerald-50 border-2 border-teal-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                            <span class="text-2xl shrink-0">💡</span>
+                            <div>
+                                <div class="text-xs font-black text-teal-800 uppercase mb-1">Bilim Kaşifi Sırrı (${exp.unitCode})</div>
+                                <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">${exp.scienceDiscovery}</p>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 9. ANA RENDER YÖNETİCİSİ
+        // =========================================================================
+        function render() {
+            const root = document.getElementById('rootView');
+            if (currentPage === 'cover') {
+                root.innerHTML = renderCoverPage();
+            } else if (currentPage === 'gradeSelect') {
+                root.innerHTML = renderGradeSelectPage();
+            } else if (currentPage === 'gradeHome') {
+                root.innerHTML = renderGradeHomePage();
+            } else if (currentPage === 'detail') {
+                root.innerHTML = renderDetailPage();
+                drawDiscoveryQRCode();
+            }
+        }
+
+        window.onload = function() {
+            render();
+        };
+    </script>
+</body>
+</html>
